@@ -1,0 +1,358 @@
+<title>Happening Ops Overview</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: shadcn-style admin. Header, mock-data banner, KPI row, system map, then working panels in a 2-col grid. */
+:root{
+  --bg:#f5f6f8; --card:#ffffff; --fg:#121419; --muted:#5d6470; --faint:#8a909b; --line:#e2e5ea; --soft:#eef1f5;
+  --accent:#2a78d6; --accent-soft:#e3eefb; --ref:#a3a8b2;
+  --good:#0ca30c; --warn:#b77900; --crit:#d03b3b; --warn-soft:#fdf3de; --crit-soft:#fbe7e7; --good-soft:#e2f4e2;
+  --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1014; --card:#161920; --fg:#eef0f3; --muted:#a1a8b4; --faint:#7a818d; --line:#2a2f38; --soft:#1d2129;
+  --accent:#3987e5; --accent-soft:#16263b; --ref:#5f6570;
+  --good:#2fbf2f; --warn:#fab219; --crit:#e66767; --warn-soft:#2e2510; --crit-soft:#331a1a; --good-soft:#132a13; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1014; --card:#161920; --fg:#eef0f3; --muted:#a1a8b4; --faint:#7a818d; --line:#2a2f38; --soft:#1d2129;
+  --accent:#3987e5; --accent-soft:#16263b; --ref:#5f6570;
+  --good:#2fbf2f; --warn:#fab219; --crit:#e66767; --warn-soft:#2e2510; --crit-soft:#331a1a; --good-soft:#132a13; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:14px;line-height:1.5}
+.wrap{max-width:1240px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:20px;font-weight:600;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:14px;font-weight:600;margin:0}
+.sub{color:var(--muted);font-size:13px}
+.tabs{display:flex;gap:4px;background:var(--soft);padding:3px;border-radius:8px;flex-wrap:wrap}
+.tabs span{padding:4px 10px;border-radius:6px;font-size:13px;color:var(--muted)}
+.tabs span.on{background:var(--card);color:var(--fg);box-shadow:0 1px 2px rgb(0 0 0/.08)}
+.banner{border:1px dashed var(--line);border-radius:var(--r);padding:8px 12px;font-size:13px;color:var(--muted);background:var(--card)}
+.banner b{color:var(--fg);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.card-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{display:grid;gap:4px;align-content:start}
+.kpi .l{font-size:12px;color:var(--muted)}
+.kpi .v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kpi .d{font-size:12px;color:var(--muted)}
+.up{color:var(--good)} .down{color:var(--crit)}
+.grid2{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}
+figure{margin:0}
+figcaption{font-size:12px;color:var(--muted);margin-top:8px;max-width:80ch}
+.sysmap{min-width:880px;width:100%;height:auto;display:block;color:var(--fg)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);align-items:center}
+.sw{display:inline-block;width:18px;height:0;border-top:2px solid var(--accent);vertical-align:middle;margin-right:6px}
+.sw.ref{border-color:var(--ref)} .sw.dash{border-top-style:dashed;border-color:var(--faint)}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.pipe{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px}
+@media(max-width:700px){.pipe{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:8px}}
+.stage{background:var(--soft);padding:10px;display:grid;gap:2px;min-width:0}
+.stage:first-child{border-radius:8px 0 0 8px}.stage:last-child{border-radius:0 8px 8px 0}
+@media(max-width:700px){.stage{border-radius:6px!important}}
+.stage .n{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.stage .t{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.stage.attn{background:var(--warn-soft)} .stage.attn .t{color:var(--fg)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap;color:var(--fg)}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--faint)}
+.pill.good{background:var(--good-soft);border-color:transparent}.pill.good::before{background:var(--good)}
+.pill.warn{background:var(--warn-soft);border-color:transparent}.pill.warn::before{background:var(--warn)}
+.pill.crit{background:var(--crit-soft);border-color:transparent}.pill.crit::before{background:var(--crit)}
+.pill.info{background:var(--accent-soft);border-color:transparent}.pill.info::before{background:var(--accent)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--muted);font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mono{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(130px,1fr));gap:8px;min-width:940px}
+.day{display:grid;gap:6px;align-content:start}
+.day h3{margin:0;font-size:12px;font-weight:500;color:var(--muted);display:flex;justify-content:space-between}
+.day.today h3{color:var(--accent);font-weight:600}
+.job{border:1px solid var(--line);border-radius:8px;padding:8px;display:grid;gap:2px;font-size:12px;background:var(--card)}
+.job .k{display:flex;justify-content:space-between;gap:6px;font-weight:600;font-size:12px}
+.job .k i{font-style:normal;font-weight:500;color:var(--muted);font-family:var(--mono)}
+.job.out{border-left:3px solid var(--accent)} .job.in{border-left:3px solid var(--ref)} .job.slot{background:var(--soft);border-style:dashed}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:13px}
+.track{height:10px;background:var(--soft);border-radius:0 4px 4px 0;position:relative}
+.fill{height:100%;background:var(--accent);border-radius:0 4px 4px 0}
+.bar .pct{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.cap{position:absolute;top:-3px;bottom:-3px;width:0;border-left:1px dashed var(--faint)}
+#tip{position:fixed;pointer-events:none;background:var(--fg);color:var(--bg);font-size:12px;padding:6px 8px;border-radius:6px;font-variant-numeric:tabular-nums;z-index:20;line-height:1.4}
+.note{font-size:12px;color:var(--muted)}
+.hit{fill:transparent;cursor:crosshair}
+@media(prefers-reduced-motion:no-preference){.fill{transition:width .4s}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Happening Ops</h1>
+      <div class="sub">Thursday 26 November 2026 · Kristiansand</div>
+    </div>
+    <div class="tabs" aria-label="Sections (mockup)">
+      <span class="on">Overview</span><span>Orders</span><span>Calendar</span><span>Deliveries</span><span>Invoices</span><span>Marketing</span>
+    </div>
+  </header>
+
+  <div class="banner"><b>Mockup.</b> All numbers, customers and jobs on this page are invented example data, made up to discuss layout and scope with Felix. None of it comes from Happening's real systems.</div>
+
+  <section class="kpis" aria-label="Key figures, November to date">
+    <div class="card kpi"><span class="l">Revenue, Nov to date</span><span class="v">kr 455 000</span><span class="d"><span class="up">▲ 6%</span> vs Nov 2025</span></div>
+    <div class="card kpi"><span class="l">Orders, Nov to date</span><span class="v">63</span><span class="d">avg kr 7 220 per order</span></div>
+    <div class="card kpi"><span class="l">Gear out this week</span><span class="v">61%</span><span class="d">of rentable units</span></div>
+    <div class="card kpi"><span class="l">Delivery jobs this week</span><span class="v">18</span><span class="d">+ 7 Klikk &amp; hent pickups</span></div>
+    <div class="card kpi"><span class="l">Unpaid invoices</span><span class="v">kr 86 400</span><span class="d"><span class="pill crit">2 overdue</span> of 5</span></div>
+    <div class="card kpi"><span class="l">Ad return, November</span><span class="v">6.6×</span><span class="d">revenue per kr spent</span></div>
+  </section>
+
+  <section class="card">
+    <div class="card-h">
+      <h2>How the system fits together</h2>
+      <div class="legend"><span><span class="sw"></span>data flow</span><span><span class="sw dash"></span>later or undecided</span></div>
+    </div>
+    <figure>
+      <div class="scroll">
+      <svg class="sysmap" viewBox="0 0 1080 540" role="img" aria-label="Orders flow in from the webshop, email, the contact form and B2B agreements into one new Happening Ops system. It holds orders, availability, deliveries, customers, invoicing and reporting on one database. Invoices sync to Tripletex; ad spend comes in from Google Ads and Meta Ads. Claude sits on top later. Staff use it on the web, drivers on mobile.">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+          <marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--faint)"/></marker>
+        </defs>
+        <g font-family="Geist, system-ui, sans-serif" font-size="12" fill="currentColor">
+          <!-- column titles -->
+          <text x="20" y="96" font-size="11" fill="var(--muted)" letter-spacing=".06em">WHERE ORDERS COME FROM</text>
+          <text x="880" y="140"font-size="11" fill="var(--muted)" letter-spacing=".06em">CONNECTED SERVICES</text>
+
+          <!-- Claude layer -->
+          <rect x="310" y="14" width="480" height="46" rx="8" fill="var(--card)" stroke="var(--faint)" stroke-dasharray="5 4"/>
+          <text x="550" y="34" text-anchor="middle" font-weight="600">Claude (stage 5)</text>
+          <text x="550" y="50" text-anchor="middle" font-size="11" fill="var(--muted)">drafts quotes · reads order emails · suggests routes · summarises ads</text>
+          <line x1="550" y1="60" x2="550" y2="104" stroke="var(--faint)" stroke-dasharray="5 4" marker-end="url(#ahf)"/>
+          <text x="558" y="88" font-size="11" fill="var(--muted)">reads, suggests</text>
+
+          <!-- sources -->
+          <g>
+            <rect x="20" y="110" width="190" height="56" rx="8" fill="var(--card)" stroke="currentColor" stroke-opacity=".35"/>
+            <text x="34" y="134" font-weight="600">Webshop</text><text x="34" y="152" font-size="11" fill="var(--muted)">happening-utleie.com · Supabase</text>
+            <rect x="20" y="190" width="190" height="56" rx="8" fill="var(--card)" stroke="currentColor" stroke-opacity=".35"/>
+            <text x="34" y="214" font-weight="600">Email &amp; phone</text><text x="34" y="232" font-size="11" fill="var(--muted)">to Felix and project managers</text>
+            <rect x="20" y="270" width="190" height="56" rx="8" fill="var(--card)" stroke="currentColor" stroke-opacity=".35"/>
+            <text x="34" y="294" font-weight="600">Contact form</text><text x="34" y="312" font-size="11" fill="var(--muted)">"price on request" items</text>
+            <rect x="20" y="350" width="190" height="56" rx="8" fill="var(--card)" stroke="currentColor" stroke-opacity=".35"/>
+            <text x="34" y="374" font-weight="600">B2B agreements</text><text x="34" y="392" font-size="11" fill="var(--muted)">Standard, Premium, framework</text>
+          </g>
+          <!-- source arrows -->
+          <line x1="210" y1="128" x2="306" y2="128" stroke="currentColor" marker-end="url(#ah)"/>
+          <text x="258" y="122" text-anchor="middle" font-size="11">new orders</text>
+          <line x1="310" y1="150" x2="214" y2="150" stroke="var(--faint)" stroke-dasharray="5 4" marker-end="url(#ahf)"/>
+          <text x="258" y="166" text-anchor="middle" font-size="11" fill="var(--muted)">free stock per date</text>
+          <line x1="210" y1="218" x2="306" y2="218" stroke="currentColor" marker-end="url(#ah)"/>
+          <text x="258" y="212" text-anchor="middle" font-size="11">logged by staff</text>
+          <line x1="210" y1="298" x2="306" y2="298" stroke="currentColor" marker-end="url(#ah)"/>
+          <text x="258" y="292" text-anchor="middle" font-size="11">quote request</text>
+          <line x1="210" y1="378" x2="306" y2="378" stroke="currentColor" marker-end="url(#ah)"/>
+          <text x="258" y="372" text-anchor="middle" font-size="11">customer prices</text>
+
+          <!-- core -->
+          <rect x="310" y="104" width="480" height="330" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="330" y="130" font-weight="600" font-size="13">Happening Ops</text>
+          <text x="770" y="130" text-anchor="end" font-size="11" fill="var(--muted)">the new system</text>
+          <g>
+            <rect x="330" y="146" width="136" height="70" rx="8" fill="var(--card)" stroke="var(--accent)"/>
+            <text x="344" y="172" font-weight="600">Orders</text><text x="344" y="190" font-size="11" fill="var(--muted)">request → quote</text><text x="344" y="204" font-size="11" fill="var(--muted)">→ confirmed</text>
+            <rect x="482" y="146" width="136" height="70" rx="8" fill="var(--card)" stroke="var(--accent)"/>
+            <text x="496" y="172" font-weight="600">Availability</text><text x="496" y="190" font-size="11" fill="var(--muted)">units per date,</text><text x="496" y="204" font-size="11" fill="var(--muted)">no double booking</text>
+            <rect x="634" y="146" width="136" height="70" rx="8" fill="var(--card)" stroke="var(--accent)"/>
+            <text x="648" y="172" font-weight="600">Deliveries</text><text x="648" y="190" font-size="11" fill="var(--muted)">routes, vans, crew,</text><text x="648" y="204" font-size="11" fill="var(--muted)">rigging, pickup</text>
+            <rect x="330" y="252" width="136" height="70" rx="8" fill="var(--card)" stroke="var(--accent)"/>
+            <text x="344" y="278" font-weight="600">Customers</text><text x="344" y="296" font-size="11" fill="var(--muted)">private, business,</text><text x="344" y="310" font-size="11" fill="var(--muted)">membership tier</text>
+            <rect x="482" y="252" width="136" height="70" rx="8" fill="var(--card)" stroke="var(--accent)"/>
+            <text x="496" y="278" font-weight="600">Reporting</text><text x="496" y="296" font-size="11" fill="var(--muted)">revenue, usage,</text><text x="496" y="310" font-size="11" fill="var(--muted)">ad return</text>
+            <rect x="634" y="252" width="136" height="70" rx="8" fill="var(--card)" stroke="var(--accent)"/>
+            <text x="648" y="278" font-weight="600">Invoicing</text><text x="648" y="296" font-size="11" fill="var(--muted)">after return,</text><text x="648" y="310" font-size="11" fill="var(--muted)">damage, deposits</text>
+          </g>
+          <!-- internal flow -->
+          <g color="var(--accent)">
+          <line x1="466" y1="181" x2="480" y2="181" stroke="var(--accent)" marker-end="url(#ah)"/>
+          <line x1="618" y1="181" x2="632" y2="181" stroke="var(--accent)" marker-end="url(#ah)"/>
+          <line x1="702" y1="216" x2="702" y2="250" stroke="var(--accent)" marker-end="url(#ah)"/>
+          </g>
+          <text x="708" y="238" font-size="11" fill="var(--muted)">gear returned</text>
+          <!-- db -->
+          <rect x="330" y="346" width="440" height="66" rx="8" fill="var(--card)" stroke="currentColor" stroke-opacity=".35"/>
+          <text x="550" y="372" text-anchor="middle" font-weight="600">One database</text>
+          <text x="550" y="390" text-anchor="middle" font-size="11" fill="var(--muted)">Postgres. Same Supabase as the webshop, or a new one? (open question)</text>
+          <line x1="398" y1="322" x2="398" y2="344" stroke="currentColor" stroke-opacity=".5"/><line x1="550" y1="322" x2="550" y2="344" stroke="currentColor" stroke-opacity=".5"/><line x1="702" y1="322" x2="702" y2="344" stroke="currentColor" stroke-opacity=".5"/>
+
+          <!-- services -->
+          <rect x="880" y="236" width="180" height="70" rx="8" fill="var(--card)" stroke="currentColor" stroke-opacity=".35"/>
+          <text x="894" y="262" font-weight="600">Tripletex</text><text x="894" y="280" font-size="11" fill="var(--muted)">accounting,</text><text x="894" y="294" font-size="11" fill="var(--muted)">invoice sending, ledger</text>
+          <rect x="880" y="152" width="180" height="56" rx="8" fill="var(--card)" stroke="var(--faint)" stroke-dasharray="5 4"/>
+          <text x="894" y="176" font-weight="600">Maps &amp; routing</text><text x="894" y="194" font-size="11" fill="var(--muted)">drive times in Agder</text>
+          <rect x="880" y="340" width="180" height="50" rx="8" fill="var(--card)" stroke="currentColor" stroke-opacity=".35"/>
+          <text x="894" y="362" font-weight="600">Google Ads</text><text x="894" y="378" font-size="11" fill="var(--muted)">search campaigns</text>
+          <rect x="880" y="400" width="180" height="50" rx="8" fill="var(--card)" stroke="currentColor" stroke-opacity=".35"/>
+          <text x="894" y="422" font-weight="600">Meta Ads</text><text x="894" y="438" font-size="11" fill="var(--muted)">Facebook, Instagram</text>
+
+          <!-- service arrows -->
+          <line x1="880" y1="181" x2="774" y2="181" stroke="var(--faint)" stroke-dasharray="5 4" marker-end="url(#ahf)"/>
+          <text x="834" y="174" text-anchor="middle" font-size="11" fill="var(--muted)">drive times</text>
+          <line x1="770" y1="276" x2="876" y2="276" stroke="currentColor" marker-end="url(#ah)"/>
+          <text x="834" y="270" text-anchor="middle" font-size="11">invoices</text>
+          <line x1="880" y1="294" x2="774" y2="294" stroke="currentColor" marker-end="url(#ah)"/>
+          <text x="834" y="310" text-anchor="middle" font-size="11">paid status</text>
+          <line x1="880" y1="365" x2="774" y2="370" stroke="currentColor" marker-end="url(#ah)"/>
+          <text x="834" y="358" text-anchor="middle" font-size="11">spend, clicks</text>
+          <line x1="880" y1="425" x2="774" y2="398" stroke="currentColor" marker-end="url(#ah)"/>
+          <text x="822" y="428" text-anchor="middle" font-size="11">spend</text>
+
+          <!-- users -->
+          <text x="20" y="486" font-size="11" fill="var(--muted)" letter-spacing=".06em">WHO USES IT</text>
+          <line x1="400" y1="434" x2="400" y2="470" stroke="currentColor" marker-start="url(#ah)"/>
+          <line x1="550" y1="434" x2="550" y2="470" stroke="currentColor" marker-start="url(#ah)"/>
+          <line x1="700" y1="434" x2="700" y2="470" stroke="var(--faint)" stroke-dasharray="5 4" marker-start="url(#ahf)"/>
+          <rect x="325" y="470" width="150" height="50" rx="8" fill="var(--card)" stroke="currentColor" stroke-opacity=".35"/>
+          <text x="400" y="492" text-anchor="middle" font-weight="600">Felix &amp; PMs</text><text x="400" y="508" text-anchor="middle" font-size="11" fill="var(--muted)">web, desktop</text>
+          <rect x="475" y="470" width="150" height="50" rx="8" fill="var(--card)" stroke="currentColor" stroke-opacity=".35" transform="translate(0 0)"/>
+          <text x="550" y="492" text-anchor="middle" font-weight="600">Drivers &amp; crew</text><text x="550" y="508" text-anchor="middle" font-size="11" fill="var(--muted)">phone: today's jobs</text>
+          <rect x="625" y="470" width="150" height="50" rx="8" fill="var(--card)" stroke="var(--faint)" stroke-dasharray="5 4"/>
+          <text x="700" y="492" text-anchor="middle" font-weight="600">Customers</text><text x="700" y="508" text-anchor="middle" font-size="11" fill="var(--muted)">order status page</text>
+        </g>
+      </svg>
+      </div>
+      <figcaption>Everything hangs off the order. An order reserves units in Availability, which plans Deliveries; when the gear comes back, Invoicing bills it and pushes the invoice to Tripletex. Ad spend from Google and Meta is matched against orders in Reporting. The biggest open question is the dashed arrow back to the webshop: if the new system owns stock, the webshop must ask it what is free on a given date.</figcaption>
+    </figure>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><h2>Order pipeline</h2><span class="note">open orders by stage, right now</span></div>
+    <div class="pipe" id="pipe"></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card chart">
+      <div class="card-h">
+        <h2>Revenue per month</h2>
+        <div class="legend"><span><span class="sw"></span>2026</span><span><span class="sw ref"></span>2025</span><span><span class="sw dash"></span>December forecast</span></div>
+      </div>
+      <div id="rev"></div>
+      <p class="note">Two peaks: summer events and the Christmas-party season. Thousand kroner, incl. VAT.</p>
+    </section>
+    <section class="card">
+      <div class="card-h"><h2>Gear out this week</h2><span class="note">share of units booked, by category</span></div>
+      <div class="bars" id="util"></div>
+      <p class="note">Dashed line marks 80%, where it gets hard to take last-minute orders.</p>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="card-h"><h2>This week's deliveries</h2><span class="note">Mon 23 – Sun 29 Nov · <span class="pill info">deliver</span> <span class="pill">pick up</span></span></div>
+    <div class="scroll"><div class="week" id="week"></div></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <div class="card-h"><h2>Upcoming orders</h2><span class="note">next 10 days</span></div>
+      <div class="scroll">
+      <table>
+        <thead><tr><th>Order</th><th>Customer</th><th>Event</th><th>Gear</th><th>Fulfilment</th><th>Status</th><th class="num">Amount</th></tr></thead>
+        <tbody id="orders"></tbody>
+      </table>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-h"><h2>Ads, November</h2><span class="note">spend vs orders they brought in</span></div>
+      <div class="scroll">
+      <table>
+        <thead><tr><th>Channel</th><th class="num">Spend</th><th class="num">Orders</th><th class="num">Revenue</th><th class="num">Return</th></tr></thead>
+        <tbody>
+          <tr><td>Google Ads</td><td class="num">kr 18 400</td><td class="num">19</td><td class="num">kr 142 000</td><td class="num">7.7×</td></tr>
+          <tr><td>Meta Ads</td><td class="num">kr 12 900</td><td class="num">9</td><td class="num">kr 64 500</td><td class="num">5.0×</td></tr>
+          <tr><td><b>Total</b></td><td class="num"><b>kr 31 300</b></td><td class="num"><b>28</b></td><td class="num"><b>kr 206 500</b></td><td class="num"><b>6.6×</b></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="bars" id="roas" style="margin-top:14px"></div>
+      <p class="note">Needs the webshop to tag each order with the ad click it came from. Without that, this table can't be built.</p>
+      <div class="card-h" style="margin-top:16px;margin-bottom:8px"><h2>Invoices needing attention</h2></div>
+      <table>
+        <tbody>
+          <tr><td>Agder Bryggeri AS<div class="mono">INV-2026-0418 · due 12 Nov</div></td><td><span class="pill crit">14 days overdue</span></td><td class="num">kr 23 750</td></tr>
+          <tr><td>Kvadraturen Velforening<div class="mono">INV-2026-0421 · due 19 Nov</div></td><td><span class="pill crit">7 days overdue</span></td><td class="num">kr 8 900</td></tr>
+          <tr><td>Sørlandet Sykehus Personalforening<div class="mono">not invoiced · returned 24 Nov</div></td><td><span class="pill warn">ready to invoice</span></td><td class="num">kr 31 200</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</div>
+<div id="tip" hidden></div>
+
+<script>
+const kr = n => "kr " + n.toLocaleString("nb-NO").replace(/ /g," ");
+const tip = document.getElementById("tip");
+function showTip(e, html){ tip.innerHTML = html; tip.hidden = false; const x = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8); tip.style.left = x + "px"; tip.style.top = (e.clientY - tip.offsetHeight - 10) + "px"; }
+function hideTip(){ tip.hidden = true; }
+
+// pipeline
+const stages = [["Request",14,1,"needs reply"],["Quote sent",9],["Confirmed",23],["Packing",6],["Out at event",11],["Returned",4,1,"check gear"],["Invoiced",8],["Paid (Nov)",31]];
+document.getElementById("pipe").innerHTML = stages.map(([t,n,a,why]) => `<div class="stage${a?" attn":""}"><span class="n">${n}</span><span class="t">${t}${a?` · ${why}`:""}</span></div>`).join("");
+
+// revenue line chart
+(function(){
+  const m = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const y25 = [150,170,230,300,470,690,640,560,380,320,430,590];
+  const y26 = [180,210,260,340,520,780,700,610,420,360,455,640]; // Nov = to date, Dec = forecast
+  const W=640,H=260,L=40,R=58,T=14,B=28, iw=W-L-R, ih=H-T-B, max=800;
+  const x=i=>L+i*iw/11, y=v=>T+ih-(v/max)*ih;
+  const path=(arr,from,to)=>arr.slice(from,to+1).map((v,i)=>(i?"L":"M")+x(i+from).toFixed(1)+" "+y(v).toFixed(1)).join(" ");
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Revenue per month 2025 and 2026, peaking in June and December">`;
+  [0,200,400,600,800].forEach(v=>{s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`});
+  m.forEach((t,i)=>{s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--muted)">${t}</text>`});
+  s+=`<path d="${path(y25,0,11)}" fill="none" stroke="var(--ref)" stroke-width="2" stroke-linejoin="round"/>`;
+  s+=`<path d="${path(y26,0,10)}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>`;
+  s+=`<path d="${path(y26,10,11)}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 4"/>`;
+  s+=`<circle cx="${x(10)}" cy="${y(455)}" r="4.5" fill="var(--accent)" stroke="var(--card)" stroke-width="2"/>`;
+  s+=`<text x="${x(11)+8}" y="${y(640)-6}" font-size="11" fill="var(--fg)">2026</text><text x="${x(11)+8}" y="${y(590)+14}" font-size="11" fill="var(--muted)">2025</text>`;
+  s+=`<line id="xh" x1="0" x2="0" y1="${T}" y2="${T+ih}" stroke="var(--faint)" visibility="hidden"/>`;
+  s+=`<rect class="hit" x="${L-12}" y="${T}" width="${iw+24}" height="${ih}"/></svg>`;
+  const el=document.getElementById("rev"); el.innerHTML=s;
+  const svg=el.querySelector("svg"), xh=svg.querySelector("#xh"), hit=svg.querySelector(".hit");
+  hit.addEventListener("mousemove",e=>{const r=svg.getBoundingClientRect(); const px=(e.clientX-r.left)*W/r.width; const i=Math.max(0,Math.min(11,Math.round((px-L)/(iw/11)))); xh.setAttribute("x1",x(i)); xh.setAttribute("x2",x(i)); xh.setAttribute("visibility","visible");
+    const note=i===10?" (to date)":i===11?" (forecast)":""; showTip(e,`<b>${m[i]}</b><br>2026: ${kr(y26[i]*1000)}${note}<br>2025: ${kr(y25[i]*1000)}`)});
+  hit.addEventListener("mouseleave",()=>{xh.setAttribute("visibility","hidden");hideTip()});
+})();
+
+// utilisation bars
+const util=[["Tables & chairs",88,"412 of 470 units"],["Sound",72,"23 of 32 rigs"],["Lighting",64,"58 of 90 units"],["Machines",55,"6 of 11 machines"],["Stage",45,"18 of 40 elements"],["Tents",31,"5 of 16 tents"],["Toilets",12,"1 of 8 trailers"]];
+function bars(id,rows,max,fmt){document.getElementById(id).innerHTML=rows.map(([l,v,t],i)=>`<div class="bar" data-i="${i}"><span>${l}</span><div class="track"><div class="fill" style="width:${v/max*100}%"></div>${id==="util"?`<span class="cap" style="left:80%"></span>`:""}</div><span class="pct">${fmt(v)}</span></div>`).join("");
+  document.querySelectorAll(`#${id} .bar`).forEach(b=>{const r=rows[b.dataset.i]; b.addEventListener("mousemove",e=>showTip(e,`<b>${r[0]}</b><br>${r[2]}`)); b.addEventListener("mouseleave",hideTip)});}
+bars("util",util,100,v=>v+"%");
+bars("roas",[["Google Ads",7.7,"kr 142 000 from kr 18 400"],["Meta Ads",5.0,"kr 64 500 from kr 12 900"]],10,v=>v.toFixed(1)+"×");
+
+// delivery week
+const days=[["Mon 23",[["out","Deliver","07:30","Lyd + lys, Scenepakke SC3","Kilden, Kvadraturen","Van 1 · Jonas, Emil"]]],
+ ["Tue 24",[["in","Pick up","09:00","Bord 20 + stoler 160","Sørlandet Sykehus","Van 2"],["out","Deliver","13:00","Telt 6×12 + gulv","Vågsbygd skole","Van 1 · 3 crew"]]],
+ ["Wed 25",[["out","Deliver","10:00","Bar + 2 kjøleskap","Agder Bryggeri AS","Van 2"]]],
+ ["Thu 26",[["out","Deliver","08:00","Julebord: bord 30, stoler 240, lys","Caledonien Hotel","Van 1 + 2 · 4 crew"],["slot","Klikk & hent","16–18","7 pickups booked","Sørlandsparken","1 staff"]]],
+ ["Fri 27",[["out","Deliver","09:30","Soundboks ×4, røykmaskin","UiA Studentsamskipnaden","Van 2"],["out","Deliver","12:00","Popcorn + slush","Barnehage, Lund","Van 2"],["in","Pick up","15:00","Telt 6×12 + gulv","Vågsbygd skole","Van 1 · 3 crew"]]],
+ ["Sat 28",[["out","Deliver","10:00","Toalettvogn 4-roms","Julemarked, Torvet","Van 1 + trailer"]]],
+ ["Sun 29",[["slot","Klikk & hent return","13–15","7 returns due","Skibåsen 8","1 staff"],["in","Pick up","16:00","Julebord set","Caledonien Hotel","Van 1 + 2 · 4 crew"]]]];
+document.getElementById("week").innerHTML=days.map(([d,jobs])=>`<div class="day${d==="Thu 26"?" today":""}"><h3><span>${d}${d==="Thu 26"?" · today":""}</span><span>${jobs.length}</span></h3>${jobs.map(([k,t,time,what,where,who])=>`<div class="job ${k}"><span class="k">${t}<i>${time}</i></span><span>${what}</span><span class="mono">${where}</span><span class="mono">${who}</span></div>`).join("")}</div>`).join("");
+
+// orders table
+const orders=[["#2418","Caledonien Hotel","Julebord · 26 Nov","Tables, chairs, lights","Deliver + rig","Out at event","info",64800],
+ ["#2421","UiA Studentsamskipnaden","Semester party · 27 Nov","4× Soundboks, smoke","Deliver","Packing","",9600],
+ ["#2425","Ingrid Olsen","50th birthday · 28 Nov","Festpakke LL1","Klikk & hent","Confirmed","good",1450],
+ ["#2426","Kristiansand Kommune","Julemarked · 28 Nov","Toilet trailer 4-stall","Deliver","Quote sent","warn",null],
+ ["#2430","Tangen VGS","Christmas show · 3 Dec","Stage SC3, sound, light","Deliver + rig","Confirmed","good",18900],
+ ["#2433","Mjåvann Bil AS","Customer evening · 5 Dec","Bar, fridges, tent 4×8","Deliver","Request","warn",null]];
+document.getElementById("orders").innerHTML=orders.map(([id,c,ev,g,f,st,cls,a])=>`<tr><td class="mono">${id}</td><td>${c}</td><td>${ev}</td><td>${g}</td><td>${f}</td><td><span class="pill ${cls}">${st}</span></td><td class="num">${a?kr(a):'<span class="note">to quote</span>'}</td></tr>`).join("");
+</script>
