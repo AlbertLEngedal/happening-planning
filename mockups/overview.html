@@ -2,357 +2,494 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 <style>
-/* Layout: shadcn-style admin. Header, mock-data banner, KPI row, system map, then working panels in a 2-col grid. */
+/* Layout: shadcn-style app shell. Sidebar + main. Every part of the business has one colour, used the same way everywhere:
+   orders = blue, gear = violet, deliveries = orange, money = teal, marketing = magenta. Red is only for "overdue". Light theme only. */
 :root{
-  --bg:#f5f6f8; --card:#ffffff; --fg:#121419; --muted:#5d6470; --faint:#8a909b; --line:#e2e5ea; --soft:#eef1f5;
-  --accent:#2a78d6; --accent-soft:#e3eefb; --ref:#a3a8b2;
-  --good:#0ca30c; --warn:#b77900; --crit:#d03b3b; --warn-soft:#fdf3de; --crit-soft:#fbe7e7; --good-soft:#e2f4e2;
+  color-scheme:light;
+  --bg:#f5f6f9; --card:#ffffff; --ink:#0f1729; --muted:#5b6475; --faint:#9aa1ae; --line:#e4e7ed; --soft:#f0f2f6;
+  --orders:#2f6fdf;   --orders-s:#e9f0fd;
+  --gear:#7b4fd8;     --gear-s:#f1ecfc;
+  --delivery:#e46f17; --delivery-s:#fdf0e4;
+  --money:#0e9484;    --money-s:#e1f4f1;
+  --mkt:#cf3d8a;      --mkt-s:#fbe9f3;
+  --crit:#d33a3a;     --crit-s:#fdecec;
   --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
-  --mono:"Geist Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
-  --r:10px;
+  --mono:"Geist Mono",ui-monospace,Consolas,monospace;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0e1014; --card:#161920; --fg:#eef0f3; --muted:#a1a8b4; --faint:#7a818d; --line:#2a2f38; --soft:#1d2129;
-  --accent:#3987e5; --accent-soft:#16263b; --ref:#5f6570;
-  --good:#2fbf2f; --warn:#fab219; --crit:#e66767; --warn-soft:#2e2510; --crit-soft:#331a1a; --good-soft:#132a13; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0e1014; --card:#161920; --fg:#eef0f3; --muted:#a1a8b4; --faint:#7a818d; --line:#2a2f38; --soft:#1d2129;
-  --accent:#3987e5; --accent-soft:#16263b; --ref:#5f6570;
-  --good:#2fbf2f; --warn:#fab219; --crit:#e66767; --warn-soft:#2e2510; --crit-soft:#331a1a; --good-soft:#132a13; color-scheme:dark}
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:14px;line-height:1.5}
-.wrap{max-width:1240px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
-h1{font-size:20px;font-weight:600;margin:0;letter-spacing:-.01em;text-wrap:balance}
-h2{font-size:14px;font-weight:600;margin:0}
-.sub{color:var(--muted);font-size:13px}
-.tabs{display:flex;gap:4px;background:var(--soft);padding:3px;border-radius:8px;flex-wrap:wrap}
-.tabs span{padding:4px 10px;border-radius:6px;font-size:13px;color:var(--muted)}
-.tabs span.on{background:var(--card);color:var(--fg);box-shadow:0 1px 2px rgb(0 0 0/.08)}
-.banner{border:1px dashed var(--line);border-radius:var(--r);padding:8px 12px;font-size:13px;color:var(--muted);background:var(--card)}
-.banner b{color:var(--fg);font-weight:600}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
-.card-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px;flex-wrap:wrap}
-.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
-@media(max-width:1000px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.kpi{display:grid;gap:4px;align-content:start}
-.kpi .l{font-size:12px;color:var(--muted)}
-.kpi .v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.kpi .d{font-size:12px;color:var(--muted)}
-.up{color:var(--good)} .down{color:var(--crit)}
-.grid2{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px}
-@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
-.scroll{overflow-x:auto}
-figure{margin:0}
-figcaption{font-size:12px;color:var(--muted);margin-top:8px;max-width:80ch}
-.sysmap{min-width:880px;width:100%;height:auto;display:block;color:var(--fg)}
-.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);align-items:center}
-.sw{display:inline-block;width:18px;height:0;border-top:2px solid var(--accent);vertical-align:middle;margin-right:6px}
-.sw.ref{border-color:var(--ref)} .sw.dash{border-top-style:dashed;border-color:var(--faint)}
-.chart svg{width:100%;height:auto;display:block;overflow:visible}
-.pipe{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px}
-@media(max-width:700px){.pipe{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:8px}}
-.stage{background:var(--soft);padding:10px;display:grid;gap:2px;min-width:0}
-.stage:first-child{border-radius:8px 0 0 8px}.stage:last-child{border-radius:0 8px 8px 0}
-@media(max-width:700px){.stage{border-radius:6px!important}}
-.stage .n{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
-.stage .t{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
-.stage.attn{background:var(--warn-soft)} .stage.attn .t{color:var(--fg)}
-.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap;color:var(--fg)}
-.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--faint)}
-.pill.good{background:var(--good-soft);border-color:transparent}.pill.good::before{background:var(--good)}
-.pill.warn{background:var(--warn-soft);border-color:transparent}.pill.warn::before{background:var(--warn)}
-.pill.crit{background:var(--crit-soft);border-color:transparent}.pill.crit::before{background:var(--crit)}
-.pill.info{background:var(--accent-soft);border-color:transparent}.pill.info::before{background:var(--accent)}
-table{border-collapse:collapse;width:100%;font-size:13px}
-th{text-align:left;font-weight:500;color:var(--muted);font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
-tr:last-child td{border-bottom:0}
-td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.mono{font-family:var(--mono);font-size:12px;color:var(--muted)}
-.week{display:grid;grid-template-columns:repeat(7,minmax(130px,1fr));gap:8px;min-width:940px}
-.day{display:grid;gap:6px;align-content:start}
-.day h3{margin:0;font-size:12px;font-weight:500;color:var(--muted);display:flex;justify-content:space-between}
-.day.today h3{color:var(--accent);font-weight:600}
-.job{border:1px solid var(--line);border-radius:8px;padding:8px;display:grid;gap:2px;font-size:12px;background:var(--card)}
-.job .k{display:flex;justify-content:space-between;gap:6px;font-weight:600;font-size:12px}
-.job .k i{font-style:normal;font-weight:500;color:var(--muted);font-family:var(--mono)}
-.job.out{border-left:3px solid var(--accent)} .job.in{border-left:3px solid var(--ref)} .job.slot{background:var(--soft);border-style:dashed}
-.bars{display:grid;gap:8px}
-.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:13px}
-.track{height:10px;background:var(--soft);border-radius:0 4px 4px 0;position:relative}
-.fill{height:100%;background:var(--accent);border-radius:0 4px 4px 0}
-.bar .pct{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
-.cap{position:absolute;top:-3px;bottom:-3px;width:0;border-left:1px dashed var(--faint)}
-#tip{position:fixed;pointer-events:none;background:var(--fg);color:var(--bg);font-size:12px;padding:6px 8px;border-radius:6px;font-variant-numeric:tabular-nums;z-index:20;line-height:1.4}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--sans);font-size:14px;line-height:1.5}
+button{font:inherit;color:inherit}
+.lucide{width:16px;height:16px;stroke-width:2;flex:none}
+.logo{width:18px;height:18px;flex:none;display:block}
+
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:env(safe-area-inset-top,0px);height:100vh;overflow:auto;background:var(--card);border-right:1px solid var(--line);
+  padding-block:16px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:12px;display:flex;flex-direction:column;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 8px}
+.brand .logo{width:28px;height:28px}
+.brand b{font-size:15px;font-weight:600;letter-spacing:-.01em;display:block;line-height:1.2}
+.brand span{font-size:12px;color:var(--muted)}
+.navgroup{display:grid;gap:2px}
+.navlabel{font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding:0 10px 4px}
+.nav{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;border:0;background:none;text-align:left;cursor:pointer;color:var(--muted);font-weight:500;width:100%}
+.nav:hover{background:var(--soft);color:var(--ink)}
+.nav.on{background:var(--soft);color:var(--ink)}
+.nav .dot{width:8px;height:8px;border-radius:3px;flex:none}
+.nav .badge{margin-left:auto;font-size:11px;font-weight:600;padding:0 7px;border-radius:999px;background:var(--soft);color:var(--muted);font-variant-numeric:tabular-nums}
+.nav .badge.red{background:var(--crit-s);color:var(--crit)}
+.nav:focus-visible,.daybtn:focus-visible,.btn:focus-visible{outline:2px solid var(--orders);outline-offset:2px}
+.integr{margin-top:auto;border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:8px}
+.integr .row{display:flex;align-items:center;gap:8px;font-size:13px}
+.integr .st{margin-left:auto;font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.integr .st::before{content:"";width:7px;height:7px;border-radius:50%;background:#22a455}
+.integr .st.off::before{background:var(--faint)}
+
+main{padding-block:20px 56px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));display:grid;gap:18px;align-content:start;min-width:0}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.top h1{font-size:22px;font-weight:600;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.top .sub{color:var(--muted);font-size:13px}
+.top .grow{flex:1 1 auto}
+.search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--faint);min-width:0;width:300px;max-width:100%}
+.search input{border:0;outline:0;font:inherit;background:none;color:var(--ink);width:100%;min-width:0}
+.search kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:7px 12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:500;font-size:13px;white-space:nowrap}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.example{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.example .lucide{width:14px;height:14px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.card-h{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.card-h h2{font-size:14px;font-weight:600;margin:0}
+.card-h .note{margin-left:auto}
+.chip{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none}
+.chip.sm{width:24px;height:24px;border-radius:6px}.chip.sm .lucide{width:14px;height:14px}
+.c-orders{color:var(--orders);background:var(--orders-s)} .c-gear{color:var(--gear);background:var(--gear-s)}
+.c-delivery{color:var(--delivery);background:var(--delivery-s)} .c-money{color:var(--money);background:var(--money-s)}
+.c-mkt{color:var(--mkt);background:var(--mkt-s)} .c-crit{color:var(--crit);background:var(--crit-s)} .c-ink{color:var(--ink);background:var(--soft)}
 .note{font-size:12px;color:var(--muted)}
-.hit{fill:transparent;cursor:crosshair}
-@media(prefers-reduced-motion:no-preference){.fill{transition:width .4s}}
+
+.todo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.task{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start;position:relative}
+.task .chip{grid-row:span 3}
+.task .t{font-weight:600;font-size:14px}
+.task .s{font-size:12px;color:var(--muted)}
+.task .go{font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:4px;margin-top:4px;background:none;border:0;padding:0;cursor:pointer}
+.task .go .lucide{width:14px;height:14px}
+.task.crit{border-color:#f3c4c4}
+
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{display:grid;gap:6px}
+.kpi .l{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.kpi .v{font-size:26px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi .d{font-size:12px;color:var(--muted)}
+.kpi .d b{font-weight:600;color:var(--money)}
+.kpi svg.spark{width:100%;height:36px;display:block}
+
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px}
+@media(max-width:1180px){.todo,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}}
+
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.daybtn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 6px;cursor:pointer;display:grid;gap:4px;justify-items:center;font-size:12px;color:var(--muted)}
+.daybtn b{font-size:15px;color:var(--ink);font-weight:600}
+.daybtn .pips{display:flex;gap:3px;height:6px}
+.daybtn .pips i{width:6px;height:6px;border-radius:2px;background:var(--delivery)}
+.daybtn .pips i.in{background:none;box-shadow:inset 0 0 0 1.5px var(--delivery)}
+.daybtn .pips i.slot{background:var(--faint)}
+.daybtn.on{border-color:var(--delivery);background:var(--delivery-s)}
+.daybtn .today{font-size:10px;color:var(--delivery);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.jobs{display:grid;gap:8px}
+.job{display:grid;grid-template-columns:56px 4px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.job .time{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
+.job .bar{align-self:stretch;border-radius:2px;background:var(--delivery)}
+.job.in .bar{background:repeating-linear-gradient(180deg,var(--delivery) 0 4px,transparent 4px 7px)}
+.job.slot .bar{background:var(--faint)}
+.job .what{font-weight:500;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.job .meta{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.job .meta span{display:inline-flex;align-items:center;gap:4px}
+.job .meta .lucide{width:13px;height:13px}
+.tag{font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;white-space:nowrap}
+.tag.out{background:var(--delivery);color:#fff}
+.tag.in{box-shadow:inset 0 0 0 1.5px var(--delivery);color:var(--delivery)}
+.tag.slot{background:var(--soft);color:var(--muted)}
+.crew{display:flex}
+.av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:600;background:var(--soft);color:var(--muted);border:2px solid var(--card);margin-left:-6px}
+.av:first-child{margin-left:0}
+
+.pipe{display:grid;gap:6px}
+.stage{display:grid;grid-template-columns:24px minmax(0,1fr) 34px;gap:10px;align-items:center}
+.stage .nm{font-size:13px;display:flex;justify-content:space-between;gap:8px}
+.stage .nm em{font-style:normal;font-size:11px;font-weight:600}
+.stage .tr{height:6px;background:var(--soft);border-radius:0 3px 3px 0;margin-top:4px}
+.stage .tr i{display:block;height:100%;border-radius:0 3px 3px 0}
+.stage .n{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.pgroup{font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;margin-top:6px}
+
+.chart svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);align-items:center}
+.sw{display:inline-block;width:16px;border-top:2px solid;vertical-align:middle;margin-right:5px}
+.gbars{display:grid;gap:10px}
+.gbar{display:grid;grid-template-columns:22px 104px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:13px}
+.gbar .lucide{color:var(--gear)}
+.gtrack{height:10px;background:var(--soft);border-radius:0 4px 4px 0;position:relative}
+.gtrack i{display:block;height:100%;background:var(--gear);border-radius:0 4px 4px 0}
+.gtrack i.hot{background:repeating-linear-gradient(135deg,var(--gear) 0 5px,#9b77ea 5px 8px)}
+.gtrack .cap{position:absolute;top:-4px;bottom:-4px;left:80%;border-left:1.5px dashed var(--muted)}
+.gbar .p{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--muted);font-size:12px;padding:0 8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mono{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.cust{display:flex;align-items:center;gap:10px}
+.cust .av{margin:0;border:0}
+.cust small{display:block;color:var(--muted);font-size:12px}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.scroll{overflow-x:auto}
+
+.ads{display:grid;gap:10px}
+.ad{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px}
+.ad .lg{width:32px;height:32px;border-radius:8px;background:var(--soft);display:grid;place-items:center}
+.ad .roas{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.ad .roas small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.adtr{height:6px;background:var(--soft);border-radius:0 3px 3px 0;margin-top:6px}
+.adtr i{display:block;height:100%;background:var(--mkt);border-radius:0 3px 3px 0}
+.inv{display:grid;gap:8px}
+.invrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px;border-radius:10px;border:1px solid var(--line)}
+.invrow.over{border-color:#f3c4c4;background:#fffafa}
+.invrow b{font-weight:600}
+.overdue{font-size:11px;font-weight:600;color:var(--crit);display:inline-flex;align-items:center;gap:4px}
+.overdue .lucide{width:13px;height:13px}
+
+/* system view */
+.sysmap{width:100%;min-width:900px;height:auto;display:block;color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:8px}
+.key span{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 10px 3px 4px;border-radius:999px;background:var(--soft)}
+.key .chip{width:20px;height:20px;border-radius:5px}.key .lucide{width:12px;height:12px}
+.journey{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.step{border-radius:12px;padding:14px;display:grid;gap:6px;align-content:start;position:relative}
+.step .no{font-family:var(--mono);font-size:11px;opacity:.8}
+.step b{font-size:14px;color:var(--ink);font-weight:600}
+.step span{font-size:12px;color:var(--muted)}
+.step .lucide{width:20px;height:20px}
+@media(max-width:1100px){.journey{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.qs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.qs{grid-template-columns:minmax(0,1fr)}}
+.q{display:grid;gap:6px}
+.q b{font-weight:600}
+.q p{margin:0;color:var(--muted);font-size:13px}
+
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;padding:6px 9px;border-radius:7px;font-variant-numeric:tabular-nums;z-index:30;line-height:1.45;box-shadow:0 6px 20px rgb(15 23 41/.2)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;z-index:40}
+
+@media(max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;border-right:0;border-bottom:1px solid var(--line);padding-right:max(12px,env(safe-area-inset-right,0px));gap:10px}
+  .navgroup{display:flex;gap:2px;overflow-x:auto;width:100%}
+  .navlabel,.integr{display:none}
+  .nav{width:auto;white-space:nowrap}
+  main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+}
+@media(max-width:560px){
+  .todo,.kpis{grid-template-columns:minmax(0,1fr)}
+  .journey{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .job{grid-template-columns:48px 4px minmax(0,1fr)}
+  .job .crew{display:none}
+  .days{gap:3px}.daybtn{padding:6px 2px}
+  .search{width:100%}
+}
 </style>
 
-<div class="wrap">
-  <header>
-    <div>
-      <h1>Happening Ops</h1>
-      <div class="sub">Thursday 26 November 2026 · Kristiansand</div>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><svg class="logo" viewBox="0 0 24 24" data-logo="happening"></svg><div><b>Happening Ops</b><span>Kristiansand</span></div></div>
+    <nav class="navgroup" aria-label="Main">
+      <div class="navlabel">Workspace</div>
+      <button class="nav" data-view="overview"><i data-lucide="layout-dashboard"></i>Overview</button>
+      <button class="nav" data-soon><span class="dot" style="background:var(--orders)"></span>Orders<span class="badge">14</span></button>
+      <button class="nav" data-soon><span class="dot" style="background:var(--gear)"></span>Gear &amp; calendar</button>
+      <button class="nav" data-soon><span class="dot" style="background:var(--delivery)"></span>Deliveries<span class="badge">3 today</span></button>
+      <button class="nav" data-soon><span class="dot" style="background:var(--money)"></span>Invoices<span class="badge red">2</span></button>
+      <button class="nav" data-soon><span class="dot" style="background:var(--mkt)"></span>Marketing</button>
+      <button class="nav" data-soon><i data-lucide="users"></i>Customers</button>
+    </nav>
+    <nav class="navgroup" aria-label="Planning">
+      <div class="navlabel">Planning</div>
+      <button class="nav" data-view="system"><i data-lucide="network"></i>System map</button>
+    </nav>
+    <div class="integr" aria-label="Connected services (example)">
+      <div class="navlabel" style="padding:0">Connected</div>
+      <div class="row"><svg class="logo" viewBox="0 0 24 24" data-logo="supabase"></svg>Webshop<span class="st">live</span></div>
+      <div class="row"><svg class="logo" viewBox="0 0 24 24" data-logo="tripletex"></svg>Tripletex<span class="st">synced 08:14</span></div>
+      <div class="row"><svg class="logo" viewBox="0 0 24 24" data-logo="google"></svg>Google Ads<span class="st">daily</span></div>
+      <div class="row"><svg class="logo" viewBox="0 0 24 24" data-logo="meta"></svg>Meta Ads<span class="st">daily</span></div>
     </div>
-    <div class="tabs" aria-label="Sections (mockup)">
-      <span class="on">Overview</span><span>Orders</span><span>Calendar</span><span>Deliveries</span><span>Invoices</span><span>Marketing</span>
-    </div>
-  </header>
+  </aside>
 
-  <div class="banner"><b>Mockup.</b> All numbers, customers and jobs on this page are invented example data, made up to discuss layout and scope with Felix. None of it comes from Happening's real systems.</div>
-
-  <section class="kpis" aria-label="Key figures, November to date">
-    <div class="card kpi"><span class="l">Revenue, Nov to date</span><span class="v">kr 455 000</span><span class="d"><span class="up">▲ 6%</span> vs Nov 2025</span></div>
-    <div class="card kpi"><span class="l">Orders, Nov to date</span><span class="v">63</span><span class="d">avg kr 7 220 per order</span></div>
-    <div class="card kpi"><span class="l">Gear out this week</span><span class="v">61%</span><span class="d">of rentable units</span></div>
-    <div class="card kpi"><span class="l">Delivery jobs this week</span><span class="v">18</span><span class="d">+ 7 Klikk &amp; hent pickups</span></div>
-    <div class="card kpi"><span class="l">Unpaid invoices</span><span class="v">kr 86 400</span><span class="d"><span class="pill crit">2 overdue</span> of 5</span></div>
-    <div class="card kpi"><span class="l">Ad return, November</span><span class="v">6.6×</span><span class="d">revenue per kr spent</span></div>
-  </section>
-
-  <section class="card">
-    <div class="card-h">
-      <h2>How the system fits together</h2>
-      <div class="legend"><span><span class="sw"></span>data flow</span><span><span class="sw dash"></span>later or undecided</span></div>
-    </div>
-    <figure>
-      <div class="scroll">
-      <svg class="sysmap" viewBox="0 0 1080 540" role="img" aria-label="Orders flow in from the webshop, email, the contact form and B2B agreements into one new Happening Ops system. It holds orders, availability, deliveries, customers, invoicing and reporting on one database. Invoices sync to Tripletex; ad spend comes in from Google Ads and Meta Ads. Claude sits on top later. Staff use it on the web, drivers on mobile.">
-        <defs>
-          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
-          <marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--faint)"/></marker>
-        </defs>
-        <g font-family="Geist, system-ui, sans-serif" font-size="12" fill="currentColor">
-          <!-- column titles -->
-          <text x="20" y="96" font-size="11" fill="var(--muted)" letter-spacing=".06em">WHERE ORDERS COME FROM</text>
-          <text x="880" y="140"font-size="11" fill="var(--muted)" letter-spacing=".06em">CONNECTED SERVICES</text>
-
-          <!-- Claude layer -->
-          <rect x="310" y="14" width="480" height="46" rx="8" fill="var(--card)" stroke="var(--faint)" stroke-dasharray="5 4"/>
-          <text x="550" y="34" text-anchor="middle" font-weight="600">Claude (stage 5)</text>
-          <text x="550" y="50" text-anchor="middle" font-size="11" fill="var(--muted)">drafts quotes · reads order emails · suggests routes · summarises ads</text>
-          <line x1="550" y1="60" x2="550" y2="104" stroke="var(--faint)" stroke-dasharray="5 4" marker-end="url(#ahf)"/>
-          <text x="558" y="88" font-size="11" fill="var(--muted)">reads, suggests</text>
-
-          <!-- sources -->
-          <g>
-            <rect x="20" y="110" width="190" height="56" rx="8" fill="var(--card)" stroke="currentColor" stroke-opacity=".35"/>
-            <text x="34" y="134" font-weight="600">Webshop</text><text x="34" y="152" font-size="11" fill="var(--muted)">happening-utleie.com · Supabase</text>
-            <rect x="20" y="190" width="190" height="56" rx="8" fill="var(--card)" stroke="currentColor" stroke-opacity=".35"/>
-            <text x="34" y="214" font-weight="600">Email &amp; phone</text><text x="34" y="232" font-size="11" fill="var(--muted)">to Felix and project managers</text>
-            <rect x="20" y="270" width="190" height="56" rx="8" fill="var(--card)" stroke="currentColor" stroke-opacity=".35"/>
-            <text x="34" y="294" font-weight="600">Contact form</text><text x="34" y="312" font-size="11" fill="var(--muted)">"price on request" items</text>
-            <rect x="20" y="350" width="190" height="56" rx="8" fill="var(--card)" stroke="currentColor" stroke-opacity=".35"/>
-            <text x="34" y="374" font-weight="600">B2B agreements</text><text x="34" y="392" font-size="11" fill="var(--muted)">Standard, Premium, framework</text>
-          </g>
-          <!-- source arrows -->
-          <line x1="210" y1="128" x2="306" y2="128" stroke="currentColor" marker-end="url(#ah)"/>
-          <text x="258" y="122" text-anchor="middle" font-size="11">new orders</text>
-          <line x1="310" y1="150" x2="214" y2="150" stroke="var(--faint)" stroke-dasharray="5 4" marker-end="url(#ahf)"/>
-          <text x="258" y="166" text-anchor="middle" font-size="11" fill="var(--muted)">free stock per date</text>
-          <line x1="210" y1="218" x2="306" y2="218" stroke="currentColor" marker-end="url(#ah)"/>
-          <text x="258" y="212" text-anchor="middle" font-size="11">logged by staff</text>
-          <line x1="210" y1="298" x2="306" y2="298" stroke="currentColor" marker-end="url(#ah)"/>
-          <text x="258" y="292" text-anchor="middle" font-size="11">quote request</text>
-          <line x1="210" y1="378" x2="306" y2="378" stroke="currentColor" marker-end="url(#ah)"/>
-          <text x="258" y="372" text-anchor="middle" font-size="11">customer prices</text>
-
-          <!-- core -->
-          <rect x="310" y="104" width="480" height="330" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-          <text x="330" y="130" font-weight="600" font-size="13">Happening Ops</text>
-          <text x="770" y="130" text-anchor="end" font-size="11" fill="var(--muted)">the new system</text>
-          <g>
-            <rect x="330" y="146" width="136" height="70" rx="8" fill="var(--card)" stroke="var(--accent)"/>
-            <text x="344" y="172" font-weight="600">Orders</text><text x="344" y="190" font-size="11" fill="var(--muted)">request → quote</text><text x="344" y="204" font-size="11" fill="var(--muted)">→ confirmed</text>
-            <rect x="482" y="146" width="136" height="70" rx="8" fill="var(--card)" stroke="var(--accent)"/>
-            <text x="496" y="172" font-weight="600">Availability</text><text x="496" y="190" font-size="11" fill="var(--muted)">units per date,</text><text x="496" y="204" font-size="11" fill="var(--muted)">no double booking</text>
-            <rect x="634" y="146" width="136" height="70" rx="8" fill="var(--card)" stroke="var(--accent)"/>
-            <text x="648" y="172" font-weight="600">Deliveries</text><text x="648" y="190" font-size="11" fill="var(--muted)">routes, vans, crew,</text><text x="648" y="204" font-size="11" fill="var(--muted)">rigging, pickup</text>
-            <rect x="330" y="252" width="136" height="70" rx="8" fill="var(--card)" stroke="var(--accent)"/>
-            <text x="344" y="278" font-weight="600">Customers</text><text x="344" y="296" font-size="11" fill="var(--muted)">private, business,</text><text x="344" y="310" font-size="11" fill="var(--muted)">membership tier</text>
-            <rect x="482" y="252" width="136" height="70" rx="8" fill="var(--card)" stroke="var(--accent)"/>
-            <text x="496" y="278" font-weight="600">Reporting</text><text x="496" y="296" font-size="11" fill="var(--muted)">revenue, usage,</text><text x="496" y="310" font-size="11" fill="var(--muted)">ad return</text>
-            <rect x="634" y="252" width="136" height="70" rx="8" fill="var(--card)" stroke="var(--accent)"/>
-            <text x="648" y="278" font-weight="600">Invoicing</text><text x="648" y="296" font-size="11" fill="var(--muted)">after return,</text><text x="648" y="310" font-size="11" fill="var(--muted)">damage, deposits</text>
-          </g>
-          <!-- internal flow -->
-          <g color="var(--accent)">
-          <line x1="466" y1="181" x2="480" y2="181" stroke="var(--accent)" marker-end="url(#ah)"/>
-          <line x1="618" y1="181" x2="632" y2="181" stroke="var(--accent)" marker-end="url(#ah)"/>
-          <line x1="702" y1="216" x2="702" y2="250" stroke="var(--accent)" marker-end="url(#ah)"/>
-          </g>
-          <text x="708" y="238" font-size="11" fill="var(--muted)">gear returned</text>
-          <!-- db -->
-          <rect x="330" y="346" width="440" height="66" rx="8" fill="var(--card)" stroke="currentColor" stroke-opacity=".35"/>
-          <text x="550" y="372" text-anchor="middle" font-weight="600">One database</text>
-          <text x="550" y="390" text-anchor="middle" font-size="11" fill="var(--muted)">Postgres. Same Supabase as the webshop, or a new one? (open question)</text>
-          <line x1="398" y1="322" x2="398" y2="344" stroke="currentColor" stroke-opacity=".5"/><line x1="550" y1="322" x2="550" y2="344" stroke="currentColor" stroke-opacity=".5"/><line x1="702" y1="322" x2="702" y2="344" stroke="currentColor" stroke-opacity=".5"/>
-
-          <!-- services -->
-          <rect x="880" y="236" width="180" height="70" rx="8" fill="var(--card)" stroke="currentColor" stroke-opacity=".35"/>
-          <text x="894" y="262" font-weight="600">Tripletex</text><text x="894" y="280" font-size="11" fill="var(--muted)">accounting,</text><text x="894" y="294" font-size="11" fill="var(--muted)">invoice sending, ledger</text>
-          <rect x="880" y="152" width="180" height="56" rx="8" fill="var(--card)" stroke="var(--faint)" stroke-dasharray="5 4"/>
-          <text x="894" y="176" font-weight="600">Maps &amp; routing</text><text x="894" y="194" font-size="11" fill="var(--muted)">drive times in Agder</text>
-          <rect x="880" y="340" width="180" height="50" rx="8" fill="var(--card)" stroke="currentColor" stroke-opacity=".35"/>
-          <text x="894" y="362" font-weight="600">Google Ads</text><text x="894" y="378" font-size="11" fill="var(--muted)">search campaigns</text>
-          <rect x="880" y="400" width="180" height="50" rx="8" fill="var(--card)" stroke="currentColor" stroke-opacity=".35"/>
-          <text x="894" y="422" font-weight="600">Meta Ads</text><text x="894" y="438" font-size="11" fill="var(--muted)">Facebook, Instagram</text>
-
-          <!-- service arrows -->
-          <line x1="880" y1="181" x2="774" y2="181" stroke="var(--faint)" stroke-dasharray="5 4" marker-end="url(#ahf)"/>
-          <text x="834" y="174" text-anchor="middle" font-size="11" fill="var(--muted)">drive times</text>
-          <line x1="770" y1="276" x2="876" y2="276" stroke="currentColor" marker-end="url(#ah)"/>
-          <text x="834" y="270" text-anchor="middle" font-size="11">invoices</text>
-          <line x1="880" y1="294" x2="774" y2="294" stroke="currentColor" marker-end="url(#ah)"/>
-          <text x="834" y="310" text-anchor="middle" font-size="11">paid status</text>
-          <line x1="880" y1="365" x2="774" y2="370" stroke="currentColor" marker-end="url(#ah)"/>
-          <text x="834" y="358" text-anchor="middle" font-size="11">spend, clicks</text>
-          <line x1="880" y1="425" x2="774" y2="398" stroke="currentColor" marker-end="url(#ah)"/>
-          <text x="822" y="428" text-anchor="middle" font-size="11">spend</text>
-
-          <!-- users -->
-          <text x="20" y="486" font-size="11" fill="var(--muted)" letter-spacing=".06em">WHO USES IT</text>
-          <line x1="400" y1="434" x2="400" y2="470" stroke="currentColor" marker-start="url(#ah)"/>
-          <line x1="550" y1="434" x2="550" y2="470" stroke="currentColor" marker-start="url(#ah)"/>
-          <line x1="700" y1="434" x2="700" y2="470" stroke="var(--faint)" stroke-dasharray="5 4" marker-start="url(#ahf)"/>
-          <rect x="325" y="470" width="150" height="50" rx="8" fill="var(--card)" stroke="currentColor" stroke-opacity=".35"/>
-          <text x="400" y="492" text-anchor="middle" font-weight="600">Felix &amp; PMs</text><text x="400" y="508" text-anchor="middle" font-size="11" fill="var(--muted)">web, desktop</text>
-          <rect x="475" y="470" width="150" height="50" rx="8" fill="var(--card)" stroke="currentColor" stroke-opacity=".35" transform="translate(0 0)"/>
-          <text x="550" y="492" text-anchor="middle" font-weight="600">Drivers &amp; crew</text><text x="550" y="508" text-anchor="middle" font-size="11" fill="var(--muted)">phone: today's jobs</text>
-          <rect x="625" y="470" width="150" height="50" rx="8" fill="var(--card)" stroke="var(--faint)" stroke-dasharray="5 4"/>
-          <text x="700" y="492" text-anchor="middle" font-weight="600">Customers</text><text x="700" y="508" text-anchor="middle" font-size="11" fill="var(--muted)">order status page</text>
-        </g>
-      </svg>
+  <main>
+    <!-- OVERVIEW -->
+    <section id="v-overview" class="view" style="display:grid;gap:18px">
+      <div class="top">
+        <div class="grow">
+          <h1>Good morning, Felix</h1>
+          <div class="sub">Thursday 26 November · week 48 · 3 deliveries, 1 Klikk &amp; hent slot today</div>
+        </div>
+        <label class="search" for="q"><i data-lucide="search"></i><input id="q" placeholder="Search orders, customers, gear"><kbd>Ctrl K</kbd></label>
+        <button class="btn primary" data-soon><i data-lucide="plus"></i>New order</button>
       </div>
-      <figcaption>Everything hangs off the order. An order reserves units in Availability, which plans Deliveries; when the gear comes back, Invoicing bills it and pushes the invoice to Tripletex. Ad spend from Google and Meta is matched against orders in Reporting. The biggest open question is the dashed arrow back to the webshop: if the new system owns stock, the webshop must ask it what is free on a given date.</figcaption>
-    </figure>
-  </section>
+      <div class="example"><i data-lucide="flask-conical"></i>Mockup. Every name, number and job here is made-up example data.</div>
 
-  <section class="card">
-    <div class="card-h"><h2>Order pipeline</h2><span class="note">open orders by stage, right now</span></div>
-    <div class="pipe" id="pipe"></div>
-  </section>
-
-  <div class="grid2">
-    <section class="card chart">
-      <div class="card-h">
-        <h2>Revenue per month</h2>
-        <div class="legend"><span><span class="sw"></span>2026</span><span><span class="sw ref"></span>2025</span><span><span class="sw dash"></span>December forecast</span></div>
+      <div class="todo" aria-label="Needs you today">
+        <div class="card task"><span class="chip c-orders"><i data-lucide="inbox"></i></span><span class="t">3 quote requests waiting</span><span class="s">Oldest is 2 days: Mjåvann Bil AS, customer evening 5 Dec</span><button class="go" style="color:var(--orders)" data-soon>Answer <i data-lucide="arrow-right"></i></button></div>
+        <div class="card task crit"><span class="chip c-crit"><i data-lucide="receipt"></i></span><span class="t">2 invoices overdue</span><span class="s">kr 32 650 in total. Agder Bryggeri is 14 days late</span><button class="go" style="color:var(--crit)" data-soon>Send reminder <i data-lucide="arrow-right"></i></button></div>
+        <div class="card task"><span class="chip c-gear"><i data-lucide="package-search"></i></span><span class="t">4 returns to check</span><span class="s">Tent 6×12 and floor back from Vågsbygd skole</span><button class="go" style="color:var(--gear)" data-soon>Start check <i data-lucide="arrow-right"></i></button></div>
+        <div class="card task"><span class="chip c-delivery"><i data-lucide="store"></i></span><span class="t">Klikk &amp; hent 16:00–18:00</span><span class="s">7 pickups at Sørlandsparken. 6 of 7 packed</span><button class="go" style="color:var(--delivery)" data-soon>Open list <i data-lucide="arrow-right"></i></button></div>
       </div>
-      <div id="rev"></div>
-      <p class="note">Two peaks: summer events and the Christmas-party season. Thousand kroner, incl. VAT.</p>
-    </section>
-    <section class="card">
-      <div class="card-h"><h2>Gear out this week</h2><span class="note">share of units booked, by category</span></div>
-      <div class="bars" id="util"></div>
-      <p class="note">Dashed line marks 80%, where it gets hard to take last-minute orders.</p>
-    </section>
-  </div>
 
-  <section class="card">
-    <div class="card-h"><h2>This week's deliveries</h2><span class="note">Mon 23 – Sun 29 Nov · <span class="pill info">deliver</span> <span class="pill">pick up</span></span></div>
-    <div class="scroll"><div class="week" id="week"></div></div>
-  </section>
+      <div class="kpis" id="kpis"></div>
 
-  <div class="grid2">
-    <section class="card">
-      <div class="card-h"><h2>Upcoming orders</h2><span class="note">next 10 days</span></div>
-      <div class="scroll">
-      <table>
-        <thead><tr><th>Order</th><th>Customer</th><th>Event</th><th>Gear</th><th>Fulfilment</th><th>Status</th><th class="num">Amount</th></tr></thead>
-        <tbody id="orders"></tbody>
-      </table>
+      <div class="grid">
+        <section class="card">
+          <div class="card-h"><span class="chip sm c-delivery"><i data-lucide="truck"></i></span><h2>Deliveries</h2>
+            <span class="note legend"><span><span class="tag out">Deliver</span></span><span><span class="tag in">Pick up</span></span><span><span class="tag slot">Klikk &amp; hent</span></span></span></div>
+          <div class="days" id="days" role="tablist" aria-label="Day"></div>
+          <div class="jobs" id="jobs"></div>
+        </section>
+        <section class="card">
+          <div class="card-h"><span class="chip sm c-orders"><i data-lucide="kanban"></i></span><h2>Where orders are now</h2><span class="note">106 open</span></div>
+          <div class="pipe" id="pipe"></div>
+        </section>
+      </div>
+
+      <div class="grid">
+        <section class="card chart">
+          <div class="card-h"><span class="chip sm c-money"><i data-lucide="trending-up"></i></span><h2>Revenue per month</h2>
+            <span class="note legend"><span><span class="sw" style="border-color:var(--money)"></span>2026</span><span><span class="sw" style="border-color:var(--faint)"></span>2025</span><span><span class="sw" style="border-color:var(--money);border-top-style:dashed"></span>forecast</span></span></div>
+          <div id="rev"></div>
+          <p class="note" style="margin:6px 0 0">Two seasons: summer events, then Christmas parties. Thousand kroner incl. VAT.</p>
+        </section>
+        <section class="card">
+          <div class="card-h"><span class="chip sm c-gear"><i data-lucide="package"></i></span><h2>Gear booked this week</h2></div>
+          <div class="gbars" id="gear"></div>
+          <p class="note" style="margin:12px 0 0">Past the dashed 80% line, last-minute orders start to get turned away.</p>
+        </section>
+      </div>
+
+      <div class="grid">
+        <section class="card">
+          <div class="card-h"><span class="chip sm c-orders"><i data-lucide="clipboard-list"></i></span><h2>Upcoming orders</h2><span class="note">next 10 days</span></div>
+          <div class="scroll"><table>
+            <thead><tr><th>Customer</th><th>Event</th><th>Gear</th><th>Status</th><th class="num">Amount</th></tr></thead>
+            <tbody id="orders"></tbody>
+          </table></div>
+        </section>
+        <div style="display:grid;gap:16px;align-content:start;min-width:0">
+          <section class="card">
+            <div class="card-h"><span class="chip sm c-mkt"><i data-lucide="megaphone"></i></span><h2>Ads in November</h2><span class="note">kr back per kr spent</span></div>
+            <div class="ads" id="ads"></div>
+          </section>
+          <section class="card">
+            <div class="card-h"><span class="chip sm c-money"><i data-lucide="wallet"></i></span><h2>Money owed</h2><span class="note">kr 86 400 across 5 invoices</span></div>
+            <div class="inv">
+              <div class="invrow over"><span><b>Agder Bryggeri AS</b><div class="mono">INV-0418 · due 12 Nov</div></span><span class="num"><b>kr 23 750</b><div class="overdue"><i data-lucide="alarm-clock"></i>14 days late</div></span></div>
+              <div class="invrow over"><span><b>Kvadraturen Velforening</b><div class="mono">INV-0421 · due 19 Nov</div></span><span class="num"><b>kr 8 900</b><div class="overdue"><i data-lucide="alarm-clock"></i>7 days late</div></span></div>
+              <div class="invrow"><span><b>Sørlandet Sykehus</b><div class="mono">gear back 24 Nov · not invoiced</div></span><span class="num"><b>kr 31 200</b><div class="note" style="color:var(--money);font-weight:600">ready to invoice</div></span></div>
+            </div>
+          </section>
+        </div>
       </div>
     </section>
-    <section class="card">
-      <div class="card-h"><h2>Ads, November</h2><span class="note">spend vs orders they brought in</span></div>
-      <div class="scroll">
-      <table>
-        <thead><tr><th>Channel</th><th class="num">Spend</th><th class="num">Orders</th><th class="num">Revenue</th><th class="num">Return</th></tr></thead>
-        <tbody>
-          <tr><td>Google Ads</td><td class="num">kr 18 400</td><td class="num">19</td><td class="num">kr 142 000</td><td class="num">7.7×</td></tr>
-          <tr><td>Meta Ads</td><td class="num">kr 12 900</td><td class="num">9</td><td class="num">kr 64 500</td><td class="num">5.0×</td></tr>
-          <tr><td><b>Total</b></td><td class="num"><b>kr 31 300</b></td><td class="num"><b>28</b></td><td class="num"><b>kr 206 500</b></td><td class="num"><b>6.6×</b></td></tr>
-        </tbody>
-      </table>
+
+    <!-- SYSTEM MAP -->
+    <section id="v-system" class="view" style="display:none;gap:18px">
+      <div class="top"><div class="grow"><h1>How Happening Ops fits together</h1><div class="sub">Where orders come from, what the new system does with them, and what it talks to.</div></div></div>
+      <div class="key" id="key"></div>
+      <section class="card">
+        <div class="scroll"><svg class="sysmap" id="map" viewBox="0 0 1100 580" role="img" aria-label="Orders arrive from the webshop, email and phone, the contact form and B2B agreements. Inside Happening Ops an order reserves gear, which plans the delivery; when the gear comes back it is invoiced and sent to Tripletex, which reports back when it is paid. Google and Meta ad spend is stored next to the orders so reporting can show what each kroner of ads brought in. Claude sits on top later. Felix and project managers use it on desktop, drivers on their phones."></svg></div>
+      </section>
+      <section class="card">
+        <div class="card-h"><h2>One order, start to finish</h2><span class="note">each step's colour is the part of the system that owns it</span></div>
+        <div class="journey" id="journey"></div>
+      </section>
+      <div class="qs">
+        <div class="card q"><span class="chip c-orders"><i data-lucide="database"></i></span><b>Who owns the stock?</b><p>If Happening Ops decides what is free on a date, the webshop has to ask it before taking an order. That needs access to the webshop's Supabase project.</p></div>
+        <div class="card q"><span class="chip c-mkt"><i data-lucide="mouse-pointer-click"></i></span><b>Can we see which ad sold what?</b><p>The return-per-ad figures only work if the webshop records the Google or Meta click each order came from.</p></div>
+        <div class="card q"><span class="chip c-money"><i data-lucide="arrow-left-right"></i></span><b>What syncs with Tripletex?</b><p>At minimum: customers and invoices out, payment status back. Products and price lists are open.</p></div>
       </div>
-      <div class="bars" id="roas" style="margin-top:14px"></div>
-      <p class="note">Needs the webshop to tag each order with the ad click it came from. Without that, this table can't be built.</p>
-      <div class="card-h" style="margin-top:16px;margin-bottom:8px"><h2>Invoices needing attention</h2></div>
-      <table>
-        <tbody>
-          <tr><td>Agder Bryggeri AS<div class="mono">INV-2026-0418 · due 12 Nov</div></td><td><span class="pill crit">14 days overdue</span></td><td class="num">kr 23 750</td></tr>
-          <tr><td>Kvadraturen Velforening<div class="mono">INV-2026-0421 · due 19 Nov</div></td><td><span class="pill crit">7 days overdue</span></td><td class="num">kr 8 900</td></tr>
-          <tr><td>Sørlandet Sykehus Personalforening<div class="mono">not invoiced · returned 24 Nov</div></td><td><span class="pill warn">ready to invoice</span></td><td class="num">kr 31 200</td></tr>
-        </tbody>
-      </table>
     </section>
-  </div>
+  </main>
 </div>
 <div id="tip" hidden></div>
+<div id="toast" hidden></div>
 
 <script>
-const kr = n => "kr " + n.toLocaleString("nb-NO").replace(/ /g," ");
-const tip = document.getElementById("tip");
-function showTip(e, html){ tip.innerHTML = html; tip.hidden = false; const x = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8); tip.style.left = x + "px"; tip.style.top = (e.clientY - tip.offsetHeight - 10) + "px"; }
-function hideTip(){ tip.hidden = true; }
+const C={orders:"#2f6fdf",gear:"#7b4fd8",delivery:"#e46f17",money:"#0e9484",mkt:"#cf3d8a",ink:"#0f1729",muted:"#5b6475",faint:"#9aa1ae",line:"#e4e7ed",soft:"#f0f2f6",card:"#ffffff"};
+const LOGO={
+  happening:`<rect x="1" y="1" width="22" height="22" rx="6" fill="#0f1729"/><path d="M8 6.5v11M8 12.2c0-2 1.5-3.2 3.6-3.2S15.5 10.2 15.5 12.2v5.3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="16.6" cy="6.6" r="1.9" fill="#e46f17"/>`,
+  supabase:`<path d="M13.6 2.2 3.8 14.3h7.6l-1 7.5 9.8-12.1h-7.6z" fill="#3ecf8e"/>`,
+  tripletex:`<rect x="2" y="2" width="20" height="20" rx="5" fill="#1d2b4f"/><path d="M7 8.5h10M12 8.5v8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>`,
+  google:`<path d="M6.2 17.6 11 7.2" stroke="#fbbc04" stroke-width="4.6" stroke-linecap="round"/><path d="M11 7.2l6.2 10.4" stroke="#4285f4" stroke-width="4.6" stroke-linecap="round"/><circle cx="6.2" cy="17.6" r="2.6" fill="#34a853"/>`,
+  meta:`<path d="M3 12c0-3.3 1.8-5 3.7-5 2.5 0 3.9 2.8 5.3 5s2.8 5 5.3 5c1.9 0 3.7-1.7 3.7-5s-1.8-5-3.7-5c-2.5 0-3.9 2.8-5.3 5s-2.8 5-5.3 5C4.8 17 3 15.3 3 12z" fill="none" stroke="#0866ff" stroke-width="2.4"/>`
+};
+document.querySelectorAll("[data-logo]").forEach(s=>s.innerHTML=LOGO[s.dataset.logo]);
+const kr=n=>"kr "+n.toLocaleString("nb-NO").replace(/\s/g," ");
+const tip=document.getElementById("tip");
+function showTip(e,h){tip.innerHTML=h;tip.hidden=false;tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+"px";tip.style.top=Math.max(8,e.clientY-tip.offsetHeight-12)+"px"}
+function hideTip(){tip.hidden=true}
+const toast=document.getElementById("toast");let tt;
+document.addEventListener("click",e=>{if(e.target.closest("[data-soon]")){toast.textContent="Not mocked yet. This screen comes in a later round.";toast.hidden=false;clearTimeout(tt);tt=setTimeout(()=>toast.hidden=true,2200)}});
+function icons(){try{lucide.createIcons()}catch(e){}}
+function svgIcon(name){try{const k=name.split("-").map(s=>s[0].toUpperCase()+s.slice(1)).join("");let n=lucide.icons[k];if(!n)return"";if(n[0]==="svg")n=n[2];return n.map(([t,a])=>`<${t} ${Object.entries(a).map(([p,v])=>`${p}="${v}"`).join(" ")}/>`).join("")}catch(e){return""}}
+function spark(arr,col){const W=200,H=36,mx=Math.max(...arr),mn=Math.min(...arr)*.8;const pts=arr.map((v,i)=>[i*W/(arr.length-1),H-3-(v-mn)/(mx-mn)*(H-8)]);const d=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");const l=pts[pts.length-1];
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d} L${W} ${H} L0 ${H}Z" fill="${col}" fill-opacity=".1"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/><circle cx="${l[0]-3}" cy="${l[1]}" r="3" fill="${col}"/></svg>`}
 
-// pipeline
-const stages = [["Request",14,1,"needs reply"],["Quote sent",9],["Confirmed",23],["Packing",6],["Out at event",11],["Returned",4,1,"check gear"],["Invoiced",8],["Paid (Nov)",31]];
-document.getElementById("pipe").innerHTML = stages.map(([t,n,a,why]) => `<div class="stage${a?" attn":""}"><span class="n">${n}</span><span class="t">${t}${a?` · ${why}`:""}</span></div>`).join("");
+/* KPIs */
+document.getElementById("kpis").innerHTML=[
+ ["money","banknote","Revenue, November","kr 455 000",`<b>▲ 6%</b> vs November 2025`,[62,71,88,96,138]],
+ ["orders","clipboard-list","Orders, November","63","kr 7 220 per order on average",[9,12,14,13,15]],
+ ["gear","package","Gear out this week","61%","of all rentable units",[34,41,48,55,61]],
+ ["mkt","megaphone","Ad return, November","6.6×","kr 206 500 from kr 31 300",[4.1,5.2,5.0,6.1,6.6]]
+].map(([c,ic,l,v,d,s])=>`<div class="card kpi"><span class="l"><span class="chip sm c-${c}"><i data-lucide="${ic}"></i></span>${l}</span><span class="v">${v}</span>${spark(s,C[c])}<span class="d">${d}</span></div>`).join("");
 
-// revenue line chart
+/* deliveries */
+const days=[
+ ["Mon","23",[["out","07:30","Scenepakke SC3, sound + light","Kilden, Kvadraturen","Van 1",["JA","EM"]]]],
+ ["Tue","24",[["in","09:00","Tables 20, chairs 160","Sørlandet Sykehus","Van 2",["MO"]],["out","13:00","Tent 6×12 + floor","Vågsbygd skole","Van 1",["JA","EM","SK"]]]],
+ ["Wed","25",[["out","10:00","Bar + 2 fridges","Agder Bryggeri AS","Van 2",["MO"]]]],
+ ["Thu","26",[["out","08:00","Christmas party: 30 tables, 240 chairs, lights","Caledonien Hotel","Van 1 + 2",["JA","EM","SK","MO"]],["out","11:30","4× Soundboks, smoke machine","UiA Studentsamskipnaden","Van 2",["MO"]],["slot","16:00","Klikk & hent, 7 pickups","Sørlandsparken","Counter",["FE"]],["in","19:30","Popcorn machine","Lund barnehage","Van 2",["MO"]]]],
+ ["Fri","27",[["out","09:30","Slush machine","Tangen VGS","Van 2",["MO"]],["in","15:00","Tent 6×12 + floor","Vågsbygd skole","Van 1",["JA","EM","SK"]]]],
+ ["Sat","28",[["out","10:00","Toilet trailer, 4 stalls","Julemarked, Torvet","Van 1 + trailer",["JA"]]]],
+ ["Sun","29",[["slot","13:00","Klikk & hent returns, 7 due","Skibåsen 8","Warehouse",["FE"]],["in","16:00","Christmas party set","Caledonien Hotel","Van 1 + 2",["JA","EM","SK","MO"]]]]];
+let sel=3;
+function renderDays(){
+  document.getElementById("days").innerHTML=days.map(([d,n,j],i)=>`<button class="daybtn${i===sel?" on":""}" role="tab" aria-selected="${i===sel}" data-i="${i}">${i===3?'<span class="today">Today</span>':`<span>${d}</span>`}<b>${n}</b><span class="pips">${j.map(x=>`<i class="${x[0]}"></i>`).join("")}</span></button>`).join("");
+  const label={out:"Deliver",in:"Pick up",slot:"Klikk & hent"};
+  document.getElementById("jobs").innerHTML=days[sel][2].map(([k,t,w,where,van,crew])=>`<div class="job ${k}"><span class="time">${t}</span><span class="bar"></span><div style="min-width:0"><div class="what"><span class="tag ${k}">${label[k]}</span>${w}</div><div class="meta"><span><i data-lucide="map-pin"></i>${where}</span><span><i data-lucide="${k==="slot"?"store":"truck"}"></i>${van}</span></div></div><div class="crew">${crew.map(c=>`<span class="av" title="Crew ${c}">${c}</span>`).join("")}</div></div>`).join("");
+  document.querySelectorAll(".daybtn").forEach(b=>b.onclick=()=>{sel=+b.dataset.i;renderDays()});icons()}
+renderDays();
+
+/* pipeline */
+const pipe=[["Selling",[["orders","inbox","Request",14,"3 need reply"],["orders","send","Quote sent",9],["orders","circle-check","Confirmed",23]]],
+ ["Doing",[["gear","package-open","Packing",6],["delivery","party-popper","Out at event",11],["gear","package-search","Back, to check",4]]],
+ ["Getting paid",[["money","receipt","Invoiced",8,"2 overdue"],["money","badge-check","Paid this month",31]]]];
+const pmax=31;
+document.getElementById("pipe").innerHTML=pipe.map(([g,rows])=>`<div class="pgroup">${g}</div>`+rows.map(([c,ic,nm,n,flag])=>`<div class="stage"><span class="chip sm c-${c}"><i data-lucide="${ic}"></i></span><div><div class="nm"><span>${nm}</span>${flag?`<em style="color:${flag.includes("overdue")?"var(--crit)":C[c]}">${flag}</em>`:""}</div><div class="tr"><i style="width:${n/pmax*100}%;background:${C[c]}"></i></div></div><span class="n">${n}</span></div>`).join("")).join("");
+
+/* revenue */
 (function(){
-  const m = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-  const y25 = [150,170,230,300,470,690,640,560,380,320,430,590];
-  const y26 = [180,210,260,340,520,780,700,610,420,360,455,640]; // Nov = to date, Dec = forecast
-  const W=640,H=260,L=40,R=58,T=14,B=28, iw=W-L-R, ih=H-T-B, max=800;
-  const x=i=>L+i*iw/11, y=v=>T+ih-(v/max)*ih;
-  const path=(arr,from,to)=>arr.slice(from,to+1).map((v,i)=>(i?"L":"M")+x(i+from).toFixed(1)+" "+y(v).toFixed(1)).join(" ");
-  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Revenue per month 2025 and 2026, peaking in June and December">`;
-  [0,200,400,600,800].forEach(v=>{s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`});
-  m.forEach((t,i)=>{s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--muted)">${t}</text>`});
-  s+=`<path d="${path(y25,0,11)}" fill="none" stroke="var(--ref)" stroke-width="2" stroke-linejoin="round"/>`;
-  s+=`<path d="${path(y26,0,10)}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>`;
-  s+=`<path d="${path(y26,10,11)}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 4"/>`;
-  s+=`<circle cx="${x(10)}" cy="${y(455)}" r="4.5" fill="var(--accent)" stroke="var(--card)" stroke-width="2"/>`;
-  s+=`<text x="${x(11)+8}" y="${y(640)-6}" font-size="11" fill="var(--fg)">2026</text><text x="${x(11)+8}" y="${y(590)+14}" font-size="11" fill="var(--muted)">2025</text>`;
-  s+=`<line id="xh" x1="0" x2="0" y1="${T}" y2="${T+ih}" stroke="var(--faint)" visibility="hidden"/>`;
-  s+=`<rect class="hit" x="${L-12}" y="${T}" width="${iw+24}" height="${ih}"/></svg>`;
-  const el=document.getElementById("rev"); el.innerHTML=s;
-  const svg=el.querySelector("svg"), xh=svg.querySelector("#xh"), hit=svg.querySelector(".hit");
-  hit.addEventListener("mousemove",e=>{const r=svg.getBoundingClientRect(); const px=(e.clientX-r.left)*W/r.width; const i=Math.max(0,Math.min(11,Math.round((px-L)/(iw/11)))); xh.setAttribute("x1",x(i)); xh.setAttribute("x2",x(i)); xh.setAttribute("visibility","visible");
-    const note=i===10?" (to date)":i===11?" (forecast)":""; showTip(e,`<b>${m[i]}</b><br>2026: ${kr(y26[i]*1000)}${note}<br>2025: ${kr(y25[i]*1000)}`)});
+  const m=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const a=[150,170,230,300,470,690,640,560,380,320,430,590], b=[180,210,260,340,520,780,700,610,420,360,455,640];
+  const W=680,H=250,L=36,R=44,T=12,B=26,iw=W-L-R,ih=H-T-B,max=800,x=i=>L+i*iw/11,y=v=>T+ih-v/max*ih;
+  const p=(arr,f,t)=>arr.slice(f,t+1).map((v,i)=>(i?"L":"M")+x(i+f).toFixed(1)+" "+y(v).toFixed(1)).join(" ");
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Revenue per month, 2026 against 2025. Peaks in June and December.">`;
+  [0,200,400,600,800].forEach(v=>s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${C.line}"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="${C.muted}">${v}</text>`);
+  m.forEach((t,i)=>s+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="11" fill="${C.muted}">${t}</text>`);
+  s+=`<path d="${p(b,0,10)} L${x(10)} ${y(0)} L${x(0)} ${y(0)}Z" fill="${C.money}" fill-opacity=".08"/>`;
+  s+=`<path d="${p(a,0,11)}" fill="none" stroke="${C.faint}" stroke-width="2" stroke-linejoin="round"/>`;
+  s+=`<path d="${p(b,0,10)}" fill="none" stroke="${C.money}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  s+=`<path d="${p(b,10,11)}" fill="none" stroke="${C.money}" stroke-width="2.5" stroke-dasharray="4 4"/>`;
+  s+=`<circle cx="${x(10)}" cy="${y(455)}" r="5" fill="${C.money}" stroke="#fff" stroke-width="2"/><text x="${x(10)}" y="${y(455)-12}" text-anchor="middle" font-size="11" font-weight="600" fill="${C.ink}">455 so far</text>`;
+  s+=`<text x="${x(11)+8}" y="${y(640)+4}" font-size="11" fill="${C.money}" font-weight="600">2026</text><text x="${x(11)+8}" y="${y(590)+14}" font-size="11" fill="${C.muted}">2025</text>`;
+  s+=`<line id="xh" y1="${T}" y2="${T+ih}" stroke="${C.faint}" visibility="hidden"/><rect id="hit" x="${L-12}" y="${T}" width="${iw+24}" height="${ih}" fill="transparent" style="cursor:crosshair"/></svg>`;
+  const el=document.getElementById("rev");el.innerHTML=s;const svg=el.querySelector("svg"),xh=svg.querySelector("#xh"),hit=svg.querySelector("#hit");
+  hit.addEventListener("mousemove",e=>{const r=svg.getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width,i=Math.max(0,Math.min(11,Math.round((px-L)/(iw/11))));xh.setAttribute("x1",x(i));xh.setAttribute("x2",x(i));xh.setAttribute("visibility","visible");
+    showTip(e,`<b>${m[i]}</b><br>2026: ${kr(b[i]*1000)}${i===10?" so far":i===11?" forecast":""}<br>2025: ${kr(a[i]*1000)}`)});
   hit.addEventListener("mouseleave",()=>{xh.setAttribute("visibility","hidden");hideTip()});
 })();
 
-// utilisation bars
-const util=[["Tables & chairs",88,"412 of 470 units"],["Sound",72,"23 of 32 rigs"],["Lighting",64,"58 of 90 units"],["Machines",55,"6 of 11 machines"],["Stage",45,"18 of 40 elements"],["Tents",31,"5 of 16 tents"],["Toilets",12,"1 of 8 trailers"]];
-function bars(id,rows,max,fmt){document.getElementById(id).innerHTML=rows.map(([l,v,t],i)=>`<div class="bar" data-i="${i}"><span>${l}</span><div class="track"><div class="fill" style="width:${v/max*100}%"></div>${id==="util"?`<span class="cap" style="left:80%"></span>`:""}</div><span class="pct">${fmt(v)}</span></div>`).join("");
-  document.querySelectorAll(`#${id} .bar`).forEach(b=>{const r=rows[b.dataset.i]; b.addEventListener("mousemove",e=>showTip(e,`<b>${r[0]}</b><br>${r[2]}`)); b.addEventListener("mouseleave",hideTip)});}
-bars("util",util,100,v=>v+"%");
-bars("roas",[["Google Ads",7.7,"kr 142 000 from kr 18 400"],["Meta Ads",5.0,"kr 64 500 from kr 12 900"]],10,v=>v.toFixed(1)+"×");
+/* gear */
+const gear=[["armchair","Tables & chairs",88,"412 of 470 units"],["speaker","Sound",72,"23 of 32 rigs"],["lightbulb","Lighting",64,"58 of 90 units"],["popcorn","Machines",55,"6 of 11 machines"],["theater","Stage",45,"18 of 40 elements"],["tent","Tents",31,"5 of 16 tents"],["door-closed","Toilets",12,"1 of 8 trailers"]];
+document.getElementById("gear").innerHTML=gear.map(([ic,l,v,t],i)=>`<div class="gbar" data-i="${i}"><i data-lucide="${ic}"></i><span>${l}</span><div class="gtrack"><i class="${v>=80?"hot":""}" style="width:${v}%"></i><span class="cap"></span></div><span class="p">${v}%</span></div>`).join("");
+document.querySelectorAll(".gbar").forEach(b=>{const g=gear[b.dataset.i];b.onmousemove=e=>showTip(e,`<b>${g[1]}</b><br>${g[3]} booked`);b.onmouseleave=hideTip});
 
-// delivery week
-const days=[["Mon 23",[["out","Deliver","07:30","Lyd + lys, Scenepakke SC3","Kilden, Kvadraturen","Van 1 · Jonas, Emil"]]],
- ["Tue 24",[["in","Pick up","09:00","Bord 20 + stoler 160","Sørlandet Sykehus","Van 2"],["out","Deliver","13:00","Telt 6×12 + gulv","Vågsbygd skole","Van 1 · 3 crew"]]],
- ["Wed 25",[["out","Deliver","10:00","Bar + 2 kjøleskap","Agder Bryggeri AS","Van 2"]]],
- ["Thu 26",[["out","Deliver","08:00","Julebord: bord 30, stoler 240, lys","Caledonien Hotel","Van 1 + 2 · 4 crew"],["slot","Klikk & hent","16–18","7 pickups booked","Sørlandsparken","1 staff"]]],
- ["Fri 27",[["out","Deliver","09:30","Soundboks ×4, røykmaskin","UiA Studentsamskipnaden","Van 2"],["out","Deliver","12:00","Popcorn + slush","Barnehage, Lund","Van 2"],["in","Pick up","15:00","Telt 6×12 + gulv","Vågsbygd skole","Van 1 · 3 crew"]]],
- ["Sat 28",[["out","Deliver","10:00","Toalettvogn 4-roms","Julemarked, Torvet","Van 1 + trailer"]]],
- ["Sun 29",[["slot","Klikk & hent return","13–15","7 returns due","Skibåsen 8","1 staff"],["in","Pick up","16:00","Julebord set","Caledonien Hotel","Van 1 + 2 · 4 crew"]]]];
-document.getElementById("week").innerHTML=days.map(([d,jobs])=>`<div class="day${d==="Thu 26"?" today":""}"><h3><span>${d}${d==="Thu 26"?" · today":""}</span><span>${jobs.length}</span></h3>${jobs.map(([k,t,time,what,where,who])=>`<div class="job ${k}"><span class="k">${t}<i>${time}</i></span><span>${what}</span><span class="mono">${where}</span><span class="mono">${who}</span></div>`).join("")}</div>`).join("");
+/* orders */
+const st={Request:"orders",Quote:"orders",Confirmed:"orders",Packing:"gear","Out at event":"delivery"};
+const orders=[["CH","Caledonien Hotel","Business · Premium","Christmas party · today","Tables, chairs, lights","Out at event",64800],
+ ["US","UiA Studentsamskipnaden","Business","Semester party · 27 Nov","4× Soundboks, smoke","Packing",9600],
+ ["IO","Ingrid Olsen","Private","50th birthday · 28 Nov","Festpakke LL1","Confirmed",1450],
+ ["KK","Kristiansand kommune","Framework agreement","Julemarked · 28 Nov","Toilet trailer","Quote",null],
+ ["TV","Tangen VGS","Business","Christmas show · 3 Dec","Scenepakke SC3","Confirmed",18900],
+ ["MB","Mjåvann Bil AS","Business","Customer evening · 5 Dec","Bar, fridges, tent 4×8","Request",null]];
+document.getElementById("orders").innerHTML=orders.map(([i,c,k,ev,g,s,a])=>`<tr><td><div class="cust"><span class="av">${i}</span><span>${c}<small>${k}</small></span></div></td><td>${ev}</td><td>${g}</td><td><span class="status" style="color:${C[st[s]]};background:var(--${st[s]==="orders"?"orders":st[s]}-s)">${s==="Quote"?"Quote sent":s}</span></td><td class="num">${a?kr(a):'<span class="note">to quote</span>'}</td></tr>`).join("");
 
-// orders table
-const orders=[["#2418","Caledonien Hotel","Julebord · 26 Nov","Tables, chairs, lights","Deliver + rig","Out at event","info",64800],
- ["#2421","UiA Studentsamskipnaden","Semester party · 27 Nov","4× Soundboks, smoke","Deliver","Packing","",9600],
- ["#2425","Ingrid Olsen","50th birthday · 28 Nov","Festpakke LL1","Klikk & hent","Confirmed","good",1450],
- ["#2426","Kristiansand Kommune","Julemarked · 28 Nov","Toilet trailer 4-stall","Deliver","Quote sent","warn",null],
- ["#2430","Tangen VGS","Christmas show · 3 Dec","Stage SC3, sound, light","Deliver + rig","Confirmed","good",18900],
- ["#2433","Mjåvann Bil AS","Customer evening · 5 Dec","Bar, fridges, tent 4×8","Deliver","Request","warn",null]];
-document.getElementById("orders").innerHTML=orders.map(([id,c,ev,g,f,st,cls,a])=>`<tr><td class="mono">${id}</td><td>${c}</td><td>${ev}</td><td>${g}</td><td>${f}</td><td><span class="pill ${cls}">${st}</span></td><td class="num">${a?kr(a):'<span class="note">to quote</span>'}</td></tr>`).join("");
+/* ads */
+document.getElementById("ads").innerHTML=[["google","Google Ads","kr 18 400 spent · 19 orders",7.7,"kr 142 000"],["meta","Meta Ads","kr 12 900 spent · 9 orders",5.0,"kr 64 500"]].map(([lg,n,s,r,rev])=>`<div class="ad"><span class="lg"><svg class="logo" viewBox="0 0 24 24">${LOGO[lg]}</svg></span><div style="min-width:0"><b>${n}</b><div class="note">${s}</div><div class="adtr"><i style="width:${r/10*100}%"></i></div></div><div class="roas">${r.toFixed(1)}×<small>${rev}</small></div></div>`).join("");
+
+/* system map */
+const DOM=[["orders","clipboard-list","Orders"],["gear","package","Gear"],["delivery","truck","Deliveries"],["money","wallet","Money"],["mkt","megaphone","Marketing"]];
+document.getElementById("key").innerHTML=`<span style="padding-left:10px;background:none;color:var(--muted)">Colour key</span>`+DOM.map(([c,ic,n])=>`<span><span class="chip c-${c}"><i data-lucide="${ic}"></i></span>${n}</span>`).join("");
+(function(){
+  const mk=Object.entries({ink:C.ink,faint:C.faint,orders:C.orders,gear:C.gear,delivery:C.delivery,money:C.money,mkt:C.mkt}).map(([k,v])=>`<marker id="m-${k}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${v}"/></marker>`).join("");
+  let s=`<defs>${mk}</defs><g font-family="Geist, system-ui, sans-serif" font-size="12">`;
+  const ic=(name,x,y,col,sz=18)=>`<g transform="translate(${x} ${y}) scale(${sz/24})" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${svgIcon(name)}</g>`;
+  const lg=(name,x,y,sz=20)=>`<g transform="translate(${x} ${y}) scale(${sz/24})">${LOGO[name]}</g>`;
+  function node(x,y,w,h,o){const col=o.col?C[o.col]:C.ink;const fill=o.col?`var(--${o.col}-s)`:C.card;
+    let g=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${o.dash?C.card:(o.tint?fill:C.card)}" stroke="${o.dash?C.faint:(o.col?col:C.line)}" stroke-width="${o.col?1.5:1}" ${o.dash?'stroke-dasharray="5 4"':""}/>`;
+    const ix=x+12,iy=y+(o.sub2?14:(h-28)/2);
+    g+=`<rect x="${ix}" y="${iy}" width="28" height="28" rx="7" fill="${o.col?fill:C.soft}"/>`;
+    g+=o.logo?lg(o.logo,ix+4,iy+4):ic(o.icon,ix+5,iy+5,o.col?col:C.ink);
+    const tx=ix+38;g+=`<text x="${tx}" y="${iy+12}" font-weight="600" fill="${C.ink}">${o.t}</text><text x="${tx}" y="${iy+27}" font-size="11" fill="${C.muted}">${o.s||""}</text>`;
+    if(o.sub2)g+=`<text x="${tx}" y="${iy+41}" font-size="11" fill="${C.muted}">${o.sub2}</text>`;return g}
+  function arrow(pts,col,label,lx,ly,o={}){const d="M"+pts.map(p=>p.join(" ")).join(" L");const k=col;
+    let g=`<path d="${d}" fill="none" stroke="${C[k]}" stroke-width="${o.w||1.6}" ${o.dash?'stroke-dasharray="5 4"':""} marker-end="url(#m-${k})"/>`;
+    if(label)g+=`<text x="${lx}" y="${ly}" text-anchor="${o.anchor||"middle"}" font-size="11" fill="${k==="faint"?C.muted:C[k]}" font-weight="500" stroke="${C.card}" stroke-width="4" paint-order="stroke">${label}</text>`;return g}
+  // column labels
+  const lab=(x,y,t)=>`<text x="${x}" y="${y}" font-size="11" fill="${C.faint}" letter-spacing=".08em">${t}</text>`;
+  s+=lab(20,124,"ORDERS COME FROM")+lab(890,124,"CONNECTED SERVICES")+lab(20,536,"WHO USES IT");
+  // claude
+  s+=`<rect x="330" y="12" width="460" height="52" rx="10" fill="${C.card}" stroke="${C.faint}" stroke-dasharray="5 4"/>`+ic("sparkles",346,26,C.ink,22)+`<text x="380" y="34" font-weight="600" fill="${C.ink}">Claude · later stage</text><text x="380" y="50" font-size="11" fill="${C.muted}">drafts quotes, reads order emails, suggests routes, explains the numbers</text>`;
+  s+=arrow([[560,64],[560,102]],"faint","reads and suggests",568,88,{dash:1,anchor:"start"});
+  // sources
+  s+=node(20,136,200,56,{logo:"supabase",t:"Webshop",s:"happening-utleie.com"});
+  s+=node(20,212,200,56,{icon:"mail",t:"Email & phone",s:"to Felix and the PMs"});
+  s+=node(20,288,200,56,{icon:"message-square-text",t:"Contact form",s:"“price on request” items"});
+  s+=node(20,364,200,56,{icon:"building-2",t:"B2B agreements",s:"Premium, framework deals"});
+  s+=arrow([[220,158],[326,158]],"orders","new orders",273,150);
+  s+=arrow([[330,176],[224,176]],"faint","free stock per date?",277,192,{dash:1});
+  s+=arrow([[220,240],[326,240]],"orders","typed in by staff",273,232);
+  s+=arrow([[220,316],[326,316]],"orders","quote request",273,308);
+  s+=arrow([[220,392],[326,392]],"orders","their prices",273,384);
+  // core
+  s+=`<rect x="330" y="104" width="460" height="356" rx="14" fill="#fbfcfe" stroke="${C.ink}" stroke-width="1.5"/>`+lg("happening",348,118,22)+`<text x="378" y="134" font-weight="600" font-size="13" fill="${C.ink}">Happening Ops</text><text x="772" y="134" text-anchor="end" font-size="11" fill="${C.muted}">the new system</text>`;
+  s+=node(348,156,132,74,{col:"orders",tint:1,icon:"clipboard-list",t:"Orders",s:"request, quote,",sub2:"confirmed"});
+  s+=node(494,156,132,74,{col:"gear",tint:1,icon:"package",t:"Gear",s:"what is free",sub2:"on which date"});
+  s+=node(640,156,132,74,{col:"delivery",tint:1,icon:"truck",t:"Deliveries",s:"vans, crew,",sub2:"rig and pick up"});
+  s+=node(348,264,132,74,{col:null,icon:"users",t:"Customers",s:"private, business,",sub2:"member tier"});
+  s+=node(494,264,132,74,{col:"mkt",tint:1,icon:"chart-column",t:"Reports",s:"revenue, usage,",sub2:"ad return"});
+  s+=node(640,264,132,74,{col:"money",tint:1,icon:"receipt",t:"Invoicing",s:"after return,",sub2:"damage, deposit"});
+  s+=arrow([[480,193],[492,193]],"gear");s+=arrow([[626,193],[638,193]],"delivery");
+  s+=arrow([[706,230],[706,262]],"money","gear back",714,250,{anchor:"start"});
+  s+=`<rect x="348" y="370" width="424" height="70" rx="10" fill="${C.card}" stroke="${C.line}"/>`+`<rect x="360" y="391" width="28" height="28" rx="7" fill="${C.soft}"/>`+ic("database",365,396,C.ink)+`<text x="398" y="402" font-weight="600" fill="${C.ink}">One shared database</text><text x="398" y="418" font-size="11" fill="${C.muted}">Postgres. The webshop's Supabase, or a new one? Still open.</text>`;
+  [414,560,706].forEach(x=>s+=`<line x1="${x}" y1="338" x2="${x}" y2="368" stroke="${C.faint}" stroke-dasharray="2 3"/>`);
+  // services
+  s+=node(890,156,190,56,{icon:"map",t:"Maps & routing",s:"drive times in Agder",dash:1});
+  s+=node(890,268,190,62,{logo:"tripletex",t:"Tripletex",s:"accounting, invoices"});
+  s+=node(890,370,190,52,{logo:"google",t:"Google Ads",s:"search campaigns"});
+  s+=node(890,432,190,52,{logo:"meta",t:"Meta Ads",s:"Facebook, Instagram"});
+  s+=arrow([[890,184],[776,184]],"faint","drive times",833,176,{dash:1});
+  s+=arrow([[772,290],[886,290]],"money","invoices",833,282);
+  s+=arrow([[890,310],[776,310]],"money","paid",833,326);
+  s+=arrow([[890,396],[776,400]],"mkt","spend, clicks",833,390);
+  s+=arrow([[890,458],[830,458],[776,428]],"mkt","spend",848,474);
+  // users
+  s+=arrow([[420,500],[420,464]],"ink");s+=arrow([[560,500],[560,464]],"ink");s+=arrow([[700,500],[700,464]],"faint","",0,0,{dash:1});
+  s+=node(345,500,150,58,{icon:"monitor",t:"Felix & PMs",s:"desktop, all day"});
+  s+=node(485+0,500,150,58,{icon:"smartphone",t:"Drivers & crew",s:"phone: today's jobs"}).replace('x="485"','x="485"');
+  s+=node(625,500,150,58,{icon:"user-round",t:"Customers",s:"order status page",dash:1});
+  s+="</g>";
+  document.getElementById("map").innerHTML=s;
+})();
+document.getElementById("journey").innerHTML=[["orders","shopping-cart","Booked","in the webshop, by email or after a quote"],["gear","calendar-check","Gear reserved","units are held for those dates"],["delivery","truck","Delivered & rigged","van, crew and time planned"],["gear","package-search","Back & checked","counted, damage noted"],["money","receipt","Invoiced","created here, sent via Tripletex"],["money","badge-check","Paid","status comes back from Tripletex"]]
+ .map(([c,ic,b,s],i)=>`<div class="step c-${c}"><span class="no">${String(i+1).padStart(2,"0")}</span><i data-lucide="${ic}"></i><b>${b}</b><span>${s}</span></div>`).join("");
+
+/* views */
+function route(){const v=location.hash==="#system"?"system":"overview";document.querySelectorAll(".view").forEach(el=>el.style.display=el.id==="v-"+v?"grid":"none");document.querySelectorAll(".nav[data-view]").forEach(n=>n.classList.toggle("on",n.dataset.view===v))}
+document.querySelectorAll(".nav[data-view]").forEach(n=>n.onclick=()=>{location.hash=n.dataset.view;route();scrollTo(0,0)});
+addEventListener("hashchange",route);route();icons();
 </script>
