@@ -134,7 +134,10 @@ section>.sh p{margin:0;color:var(--muted);flex-basis:100%;max-width:800px}
 .opt .rec{color:var(--ok);font-weight:600;font-size:11px;margin-left:6px}
 .unk li{padding-left:0;display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:start}
 .lvl{font-size:10.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;border-radius:5px;padding:1px 6px;margin-top:2px;white-space:nowrap}
-.l-block{background:var(--crit-s);color:var(--crit)} .l-design{background:var(--warn-s);color:var(--warn)} .l-detail{background:var(--soft);color:var(--muted)}
+.l-felix{background:var(--orders-s);color:var(--orders)} .l-me{background:var(--soft);color:var(--muted)}
+.reg-h{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;font-weight:600}
+.reg-h small{font-weight:400;color:var(--muted);font-size:12.5px}
+.card+.reg-h{margin-top:20px}
 .unk .who{display:block;font-size:11.5px;color:var(--faint);margin-top:1px}
 .meta{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
 .meta span{display:inline-flex;align-items:center;gap:6px}
@@ -217,14 +220,12 @@ td.area i.d{width:8px;height:8px;border-radius:3px;display:inline-block}
   .filters button{white-space:nowrap;padding:6px 12px}
 
   /* register: table becomes a list */
-  #reg thead{display:none}
-  #reg,#reg tbody{display:block}
-  #reg tr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;padding:12px 14px;border-bottom:1px solid var(--line)}
-  #reg tr:last-child{border-bottom:0}
-  #reg td{display:block;padding:0;border:0}
-  #reg td:nth-child(1){grid-row:span 3}
-  #reg td:nth-child(3),#reg td:nth-child(4){grid-column:2;font-size:12.5px;white-space:normal!important}
-  #reg td:nth-child(4)::before{content:"Ask: ";color:var(--faint)}
+  .reg,.reg tbody{display:block}
+  .reg tr{display:flex;flex-wrap:wrap;gap:4px 12px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .reg tr:last-child{border-bottom:0}
+  .reg td{display:block;padding:0;border:0;font-size:12.5px}
+  .reg td:first-child{flex-basis:100%;font-size:14px}
+  .reg td:empty{display:none}
   .src a{word-break:break-word}
 }
 </style>
@@ -272,8 +273,11 @@ td.area i.d{width:8px;height:8px;border-radius:3px;display:inline-block}
 </section>
 
 <section id="register">
-  <div class="sh"><span class="n">05</span><h2>Decisions to make</h2><p>Blockers first.</p></div>
-  <div class="card scroll"><table id="reg"><thead><tr><th></th><th>Decision</th><th>Part</th><th>Ask</th></tr></thead><tbody></tbody></table></div>
+  <div class="sh"><span class="n">05</span><h2>Decisions</h2></div>
+  <h3 class="reg-h"><span class="lvl l-felix">Felix</span>For Felix <small>· major calls and how it feels to use</small></h3>
+  <div class="card scroll"><table class="reg" id="reg-felix"><tbody></tbody></table></div>
+  <h3 class="reg-h"><span class="lvl l-me">Me</span>My calls <small>· design, and facts to find out</small></h3>
+  <div class="card scroll"><table class="reg" id="reg-me"><tbody></tbody></table></div>
 </section>
 
 <section>
@@ -308,46 +312,46 @@ const PLANS=[
   what:"Lovable · Supabase · Felix",
   answer:"Has orders, customers, products, packages, admin, Stripe, Vipps.",
   plan:[{opts:[["A. Same database","no sync",true],["B. Separate Ops","copies orders"]]},"Don't rebuild his admin"],
-  unk:[["design","Port the website too?","Felix"],["design","Lovable Cloud or own Supabase?","Check in Lovable"],["design","Stay in Lovable or move to GitHub?","Felix"]],
+  unk:[["felix","Port the website too?"],["me","Lovable Cloud or own Supabase?","check in Lovable"],["felix","Keep editing in Lovable, or hand it over?"]],
   effort:"S"},
 
  {id:"intake",area:"orders",icon:"mail",title:"Email & phone",status:"warn",what:"Orders outside the webshop",
   plan:["v1: PM types it in","Later: Claude drafts"],
-  unk:[["design","Share vs webshop orders?","Felix"]],effort:"S"},
+  unk:[["me","Share of email vs webshop orders","ask Felix"]],effort:"S"},
 
  {id:"orders",area:"orders",icon:"clipboard-list",title:"Orders & quotes",status:"warn",what:"One record, all sources",
   plan:["request → quote → out → back → invoiced → paid","Quote = accept link","B2B tier on customer","Source + click ID"],
-  unk:[["design","B2B bonus payout?","Felix, accountant"]],effort:"M"},
+  unk:[["felix","How is the B2B bonus paid out?"]],effort:"M"},
 
  {id:"gear",area:"gear",icon:"package",title:"Gear & availability",status:"warn",what:"No double-booking",
   plan:["Stock count, serials only if needed","Packages = bundles","Dates + buffer, DB blocks overlaps","Drinks/snacks: sold"],
-  unk:[["design","Count or serials?","Felix"],["design","Buffer per item?","Felix"]],effort:"M"},
+  unk:[["me","Count or serials?"],["me","Buffer per item","ask Felix"]],effort:"M"},
 
  {id:"deliveries",area:"delivery",icon:"truck",title:"Deliveries & crew",status:"warn",what:"Deliver, rig, pick up",
   plan:["Jobs from orders","Day board per van","Driver checklist on phone","Kartverket + Maps links","Return check"],
-  unk:[["design","Vans, stops per day?","Felix"],["design","Driver app needed?","Felix"]],effort:"M"},
+  unk:[["me","Vans, stops per day","ask Felix"],["felix","Should drivers use a phone app?"]],effort:"M"},
 
  {id:"tripletex",area:"money",logo:"tripletex",title:"Tripletex",status:"ok",what:"Accounting stays there",
   answer:"API: yes, no approval. Free test company.",
   plan:["Webshop DB = product master (proposed)","Match Tripletex products once","Push customer, order, invoice","Pull paid status"],
-  unk:[["design","Webshop as product master?","Felix"],["design","Accounts / VAT per category?","Accountant"],["design","API in their plan?","Felix"],["design","Import existing customers?","Accountant"]],effort:"M"},
+  unk:[["felix","Edit products only in the webshop admin?"],["me","Accounts / VAT per category","ask accountant"],["me","API in their Tripletex plan?","check"],["me","Import existing customers?","ask accountant"]],effort:"M"},
 
  {id:"payments",area:"money",icon:"credit-card",title:"Card & Vipps",status:"ok",what:"Live in webshop",
   plan:["Keep as is","Ops reads paid status"],
-  unk:[["design","Payments → Tripletex today?","Accountant"]],effort:"S"},
+  unk:[["me","How payments reach Tripletex today","ask accountant"]],effort:"S"},
 
  {id:"google",area:"mkt",logo:"google",title:"Google Ads",status:"warn",what:"Read only",
   answer:"API: easy, auto-approved.",
   plan:["Nightly spend, clicks, conversions","Match orders by click ID"],
-  unk:[["design","Who has admin? Agency?","Felix"],["design","Click ID reaches order?","Proffnettside"]],effort:"S"},
+  unk:[["me","Who has Ads admin? Agency?","ask Felix"],["me","Click ID reaches the order?","test"]],effort:"S"},
 
  {id:"meta",area:"mkt",logo:"meta",title:"Meta Ads",status:"warn",what:"Read only",
   plan:["Nightly spend, results","System user token"],
-  unk:[["design","App Review needed?","Us (test)"],["design","Who owns Business Manager?","Felix"]],effort:"S"},
+  unk:[["me","App Review needed?","test"],["me","Who owns Business Manager?","ask Felix"]],effort:"S"},
 
  {id:"platform",area:"ink",icon:"database",title:"Database & login",status:"ok",what:"Supabase, EU",
   plan:["Postgres, auth, storage, cron","Roles: admin · PM · driver","Vercel / Cloudflare"],
-  unk:[["design","Same project as webshop?","Felix"]],effort:"S"},
+  unk:[["me","Same project as webshop? (0005: yes)"]],effort:"S"},
 
  {id:"claude",area:"ink",icon:"sparkles",title:"Claude",status:"later",what:"After the system works",
   plan:["Orders from email","Morning summary","Ads in plain words"],unk:[],effort:"Later"},
@@ -481,7 +485,7 @@ document.getElementById("flow").innerHTML=FLOW.map((s,i)=>`<div class="step"><di
 
 /* ---------- plan cards ---------- */
 const AREA_NAME={orders:"Orders",gear:"Gear",delivery:"Deliveries",money:"Money",mkt:"Marketing",ink:"Platform"};
-const LV={block:["l-block","Blocker"],design:["l-design","Design"],detail:["l-detail","Detail"]};
+const LV={felix:["l-felix","Felix"],me:["l-me","Me"]};
 function li(x){
   if(typeof x==="string")return `<li>${x}</li>`;
   return `<li class="nob" style="padding-left:0">`+x.opts.map(([n,t,r])=>`<div class="opt"><div><b>${n}</b>${r?'<span class="rec">START</span>':""}<span style="color:var(--muted);font-size:12px"> · ${t}</span></div></div>`).join("")+`</li>`;
@@ -494,7 +498,7 @@ function renderPlans(filter){
     ${p.answer?`<div class="answer"><i data-lucide="circle-check"></i><div>${p.answer}</div></div>`:""}
     <div class="cols">
       <div><h4><i data-lucide="list-checks"></i>Plan</h4><ul class="do">${p.plan.map(li).join("")}</ul></div>
-      <div><h4><i data-lucide="circle-help"></i>Decide</h4>${p.unk.length?`<ul class="unk">${p.unk.map(([l,q,w])=>`<li><span class="lvl ${LV[l][0]}">${LV[l][1]}</span><span>${q}<span class="who">${w}</span></span></li>`).join("")}</ul>`:`<div style="color:var(--faint);font-size:13px">None</div>`}</div>
+      <div><h4><i data-lucide="circle-help"></i>Decide</h4>${p.unk.length?`<ul class="unk">${p.unk.map(([l,q,w])=>`<li><span class="lvl ${LV[l][0]}">${LV[l][1]}</span><span>${q}${w?`<span class="who">${w}</span>`:""}</span></li>`).join("")}</ul>`:`<div style="color:var(--faint);font-size:13px">None</div>`}</div>
     </div>
     </article>`}).join("");
   lucide.createIcons();
@@ -505,10 +509,9 @@ fl.innerHTML=`<button class="on" data-f="">All parts · ${PLANS.length}</button>
 fl.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;fl.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));renderPlans(b.dataset.f)});
 
 /* ---------- register ---------- */
-const order={block:0,design:1,detail:2};
-const rows=PLANS.flatMap(p=>p.unk.map(([l,q,w])=>({l,q,w,p}))).sort((a,b)=>order[a.l]-order[b.l]);
-document.querySelector("#reg tbody").innerHTML=rows.map(r=>`<tr><td><span class="lvl ${LV[r.l][0]}">${LV[r.l][1]}</span></td><td>${r.q}</td>
-  <td class="area"><a href="#${r.p.id}" data-go="${r.p.id}"><i class="d" style="background:${COL[r.p.area]}"></i>${r.p.title}</a></td><td style="color:var(--muted);white-space:nowrap">${r.w}</td></tr>`).join("");
+const rows=PLANS.flatMap(p=>p.unk.map(([l,q,w])=>({l,q,w,p})));
+["felix","me"].forEach(o=>document.querySelector(`#reg-${o} tbody`).innerHTML=rows.filter(r=>r.l===o).map(r=>`<tr><td>${r.q}</td>
+  <td class="area"><a href="#${r.p.id}" data-go="${r.p.id}"><i class="d" style="background:${COL[r.p.area]}"></i>${r.p.title}</a></td><td style="color:var(--muted);white-space:nowrap">${r.w||""}</td></tr>`).join(""));
 
 /* ---------- wiring ---------- */
 document.querySelectorAll("[data-logo]").forEach(s=>s.innerHTML=LOGO[s.dataset.logo]);
