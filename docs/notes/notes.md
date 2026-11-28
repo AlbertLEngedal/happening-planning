@@ -12,6 +12,11 @@ Own database but well have to discuss wether that should be supabase
 
 Simple but scalable and intuitive serial system for things like lights speakers and expensive stuff. Maybe for chais and sutch, but may be more of a hasle than needed
 
+### Deliveries & crew · Vans, stops per day
+<!-- key: deliveries|Vans, stops per day -->
+
+No its very adhoc, he doesnt have a car even, but the goal is to rent for deliveries, im not totally sure how its done today, may be just loading a small van. There are no set deliveries like this, but might still be useful to build something simple
+
 ### Tripletex · Import existing customers?
 <!-- key: tripletex|Import existing customers? -->
 
