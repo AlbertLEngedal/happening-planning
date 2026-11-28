@@ -11,10 +11,13 @@ Stage 1 (discovery and rough plan) from [stages.md](stages.md). Done so far:
 - **System plan:** [diagrams/system.html](../diagrams/system.html), live at https://albertlengedal.github.io/happening-planning/ (the site root now opens it). The one place for how the system works underneath: big-picture diagram, one order start to finish, data sketch, a plan card per part (plan + open questions + who answers), and a register of every open question. Plan content lives in the `PLANS` array in the page's script; edit there and both the cards and the register update.
   - Researched 2026-11-28: Tripletex API needs no approval for our own integration (token made in Tripletex; free test company). Google Ads reporting: Cloud project + "Explorer" access, mostly auto-approved. Meta: own ad account needs Standard access; system user token may need App Review (unverified).
 - UI mockup (Overview) is still at `mockups/overview.html`, linked from the plan page.
+- 2026-11-28 findings: the webshop is Felix's own Lovable app on Supabase (probably Lovable Cloud) with orders, customers, products, packages, admin, Stripe and Vipps already built. See [context.md](context.md). Orders are mostly typed into Tripletex by hand; products exist in both, with no master.
+- Decisions: [0004](decisions/0004-product-master.md) webshop DB owns products (proposed), [0005](decisions/0005-separate-ops-app-shared-db.md) Ops is a separate app on the same database (agreed).
+- Porting the website may become in scope. Not decided.
 - Not yet shown to Felix.
 
 ## Next steps
-1. Share the live link with Felix. Go through the open-questions register on the system plan with him, blockers first: who owns the webshop's Supabase project, and will Proffnettside cooperate.
+1. Share the live link with Felix. Go through the open-questions register on the system plan with him, starting with: Lovable Cloud or own Supabase (direct DB access?), keep Lovable or move to GitHub, webshop as product master.
    - Sign up for a Tripletex test company (no need to wait for Felix).
 2. Get Happening's logo and brand colours. Swap them into the mockup (the current "h" mark is a placeholder; the Tripletex logo is a placeholder too).
 3. Mock up the next screen in detail. Candidates: Orders, Gear & calendar, Deliveries, Invoices, Marketing. Let Felix's answers pick the order.
