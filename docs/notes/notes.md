@@ -12,6 +12,11 @@ Own database but well have to discuss wether that should be supabase
 
 Simple but scalable and intuitive serial system for things like lights speakers and expensive stuff. Maybe for chais and sutch, but may be more of a hasle than needed
 
+### Gear & availability · Buffer per item
+<!-- key: gear|Buffer per item -->
+
+We can build the groundwork and then this can be adapted to fit
+
 ### Deliveries & crew · Vans, stops per day
 <!-- key: deliveries|Vans, stops per day -->
 
