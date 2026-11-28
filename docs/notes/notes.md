@@ -7,6 +7,11 @@
 
 No drivers exist, not so proper system
 
+### Tripletex · Edit products only in the webshop admin?
+<!-- key: tripletex|Edit products only in the webshop admin? -->
+
+Or the internal tool?
+
 ## My calls
 
 ### Webshop · Lovable Cloud or own Supabase?
