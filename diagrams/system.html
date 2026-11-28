@@ -227,13 +227,14 @@ const icon=(o)=>o.logo?`<svg class="logo" viewBox="0 0 24 24">${LOGO[o.logo]}</s
 
 /* ---------- plans: the single source for the cards and the register ---------- */
 const PLANS=[
- {id:"webshop",area:"orders",logo:"supabase",title:"Webshop",status:"block",
-  what:"Proffnettside AS · Supabase",
-  plan:[{opts:[["A. Copy orders in","webhook on new order",true],["B. Share their database","fast, fragile"],["C. Ops is the backend","live availability on site, most work"]]},
-   "Start A, maybe C later"],
-  unk:[["block","Who owns the Supabase project?","Felix"],["block","Will Proffnettside cooperate?","Felix"],
-   ["design","What's in an order there?","Proffnettside"],["design","Live availability on the site?","Felix"]],
-  effort:"S (A) · L (C)"},
+ {id:"webshop",area:"orders",logo:"supabase",title:"Webshop",status:"warn",
+  what:"Lovable app · Supabase · built by Felix",
+  answer:"Already has: orders, customers, products, packages, admin, Stripe, Vipps, order emails.",
+  plan:[{opts:[["A. Ops in the same database","add ops tables + screens, no sync",true],["B. Separate Ops","copies orders over, two systems"]]},
+   "Don't rebuild what his admin already does"],
+  unk:[["design","Lovable Cloud or his own Supabase account?","Felix"],["design","Keep building in Lovable, or move to code?","Felix"],
+   ["detail","Share of orders by email?","Felix"]],
+  effort:"S"},
 
  {id:"intake",area:"orders",icon:"mail",title:"Email & phone",status:"warn",what:"Orders outside the webshop",
   plan:["v1: PM types it in","Later: Claude drafts from inbox"],
@@ -254,16 +255,16 @@ const PLANS=[
  {id:"tripletex",area:"money",logo:"tripletex",title:"Tripletex",status:"ok",what:"Accounting stays there",
   answer:"API: yes. Own use, no approval. Free test company.",
   plan:["Push customer + order + invoice","Tripletex sends it (email / EHF)","Pull paid status","Build on test company first"],
-  unk:[["design","API in their plan? (maybe Komplett)","Felix"],["design","Accounts / VAT per product?","Accountant"],["design","Import existing customers?","Accountant"],
+  unk:[["design","Orders typed into Tripletex by hand today?","Felix"],["design","API in their plan? (maybe Komplett)","Felix"],["design","Accounts / VAT per product?","Accountant"],["design","Import existing customers?","Accountant"],
    ["detail","Invoice before or after event?","Felix"],["detail","Card payments booked how?","Accountant"],["detail","Damage: same or separate invoice?","Felix"]],effort:"M"},
 
- {id:"payments",area:"money",icon:"credit-card",title:"Card & Vipps",status:"warn",what:"Stays in webshop for v1",
-  plan:["Ops only stores paid / not paid"],
-  unk:[["design","Which card provider?","Proffnettside"],["detail","Who builds Vipps?","Felix"]],effort:"S"},
+ {id:"payments",area:"money",icon:"credit-card",title:"Card & Vipps",status:"ok",what:"Stripe + Vipps, live in webshop",
+  plan:["Keep as is","Ops reads paid status from the order"],
+  unk:[["design","How do payments reach Tripletex today?","Accountant"]],effort:"S"},
 
  {id:"google",area:"mkt",logo:"google",title:"Google Ads",status:"warn",what:"Read numbers only",
   answer:"API: easy. Cloud project, Explorer access, auto-approved.",
-  plan:["Nightly spend / clicks / conversions","Match orders by click ID"],
+  plan:["Nightly spend / clicks / conversions","Match orders by click ID","GA4 already on site"],
   unk:[["design","Who has admin? Agency?","Felix"],["design","Click ID reaches the order?","Proffnettside"],["detail","Conversion tracking on?","Felix"]],effort:"S"},
 
  {id:"meta",area:"mkt",logo:"meta",title:"Meta Ads",status:"warn",what:"Read numbers only",
@@ -272,7 +273,7 @@ const PLANS=[
 
  {id:"platform",area:"ink",icon:"database",title:"Database & login",status:"ok",what:"Own Supabase project, EU",
   plan:["Postgres, auth, storage, cron","Roles: admin · PM · driver","Web app on Vercel / Cloudflare"],
-  unk:[["design","Own project or the webshop's?","Follows webshop"],["detail","~25 USD/mo OK?","Felix"]],effort:"S"},
+  unk:[["design","Same project as webshop? (plan A)","Felix"],["detail","~25 USD/mo OK?","Felix"]],effort:"S"},
 
  {id:"claude",area:"ink",icon:"sparkles",title:"Claude",status:"later",what:"After the system works",
   plan:["Orders from email","Morning summary","Ad numbers in plain words"],unk:[],effort:"Later"},
@@ -286,10 +287,10 @@ const BIG={
  ],
  labels:[[20,40,"Where work comes in"],[950,40,"Outside systems"],[310,560,"Who uses it"]],
  nodes:[
-  {id:"n-web",go:"webshop",x:20,y:80,w:220,h:64,logo:"supabase",c:"c-white",t:"Webshop",s:"Supabase",st:"block"},
+  {id:"n-web",go:"webshop",x:20,y:80,w:220,h:64,logo:"supabase",c:"c-white",t:"Webshop",s:"Lovable · Supabase",st:"warn"},
   {id:"n-mail",go:"intake",x:20,y:180,w:220,h:64,icon:"mail",c:"c-orders",t:"Email, phone, form",s:"typed in",st:"warn"},
   {id:"n-b2b",go:"orders",x:20,y:280,w:220,h:64,icon:"handshake",c:"c-orders",t:"B2B agreements",s:"tiers, deals",st:"warn"},
-  {id:"n-pay",go:"payments",x:20,y:400,w:220,h:64,icon:"credit-card",c:"c-money",t:"Card / Vipps",s:"in webshop",st:"warn"},
+  {id:"n-pay",go:"payments",x:20,y:400,w:220,h:64,icon:"credit-card",c:"c-money",t:"Card / Vipps",s:"Stripe, Vipps · live",st:"ok"},
 
   {id:"n-ord",go:"orders",x:310,y:140,w:178,h:72,icon:"clipboard-list",c:"c-orders",t:"Orders & quotes",s:"one record",st:"warn"},
   {id:"n-gear",go:"gear",x:501,y:140,w:178,h:72,icon:"package",c:"c-gear",t:"Gear & availability",s:"no double-booking",st:"warn"},
@@ -309,10 +310,10 @@ const BIG={
   {id:"p-cust",go:"orders",x:692,y:590,w:178,h:60,icon:"user",c:"c-ink",cls:"person",t:"Customers",s:"links, email"},
  ],
  edges:[
-  ["n-web","n-ord",{dash:1,label:"how?",q:1,col:"orders"}],
+  ["n-web","n-ord",{dash:1,label:"same DB?",q:1,col:"orders"}],
   ["n-mail","n-ord",{col:"orders"}],
   ["n-b2b","n-ord",{col:"orders"}],
-  ["n-pay","n-db",{dash:1,label:"paid or not",q:1,col:"money"}],
+  ["n-pay","n-db",{label:"paid",col:"money"}],
   ["n-ord","n-gear",{col:"gear",label:"reserves"}],
   ["n-gear","n-del",{col:"delivery",label:"plans jobs"}],
   ["n-del","n-map",{col:"delivery",label:"addresses",both:1}],
@@ -379,13 +380,13 @@ function drawDia(el,D){
 
 /* ---------- order flow ---------- */
 const FLOW=[
- {area:"orders",icon:"inbox",t:"Request",p:"Webshop, phone, email",where:["supabase","Webshop → Ops"],q:["webshop","Webshop access?"]},
+ {area:"orders",icon:"inbox",t:"Request",p:"Webshop, phone, email",where:["supabase","Webshop → Ops"],q:["webshop","Same database?"]},
  {area:"orders",icon:"file-text",t:"Quote",p:"Customer accepts link",where:[null,"Ops"],q:["orders","Deposit?"]},
  {area:"gear",icon:"calendar-check",t:"Reserve",p:"Dates + buffer",where:[null,"Ops"],q:["gear","Count or serial?"]},
  {area:"delivery",icon:"route",t:"Plan job",p:"Deliver, pickup, Klikk & hent",where:[null,"Ops"],q:["deliveries","Driver app?"]},
  {area:"delivery",icon:"truck",t:"Out & back",p:"Checklist, return check",where:[null,"Ops (phone)"],q:["deliveries","Crew hours?"]},
  {area:"money",icon:"receipt",t:"Invoice",p:"Sent by Tripletex",where:["tripletex","Ops → Tripletex"],q:["tripletex","API in plan?"]},
- {area:"money",icon:"badge-check",t:"Paid",p:"Status pulled back",where:["tripletex","Tripletex → Ops"],q:["tripletex","Card payments?"]},
+ {area:"money",icon:"badge-check",t:"Paid",p:"Status pulled back",where:["tripletex","Tripletex → Ops"],q:["payments","Payments → Tripletex?"]},
  {area:"mkt",icon:"chart-column",t:"Report",p:"Revenue vs ad spend",where:["google","Ads → Ops"],q:["google","Click ID?"]},
 ];
 document.getElementById("flow").innerHTML=FLOW.map((s,i)=>`<div class="step"><div class="bar" style="background:${COL[s.area]}"></div>
