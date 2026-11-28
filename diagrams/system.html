@@ -254,8 +254,9 @@ const PLANS=[
 
  {id:"tripletex",area:"money",logo:"tripletex",title:"Tripletex",status:"ok",what:"Accounting stays there",
   answer:"API: yes. Own use, no approval. Free test company.",
-  plan:["Today: orders typed in by hand (mostly)","Products already in Tripletex → map to webshop products","Push customer + order + invoice","Tripletex sends it (email / EHF)","Pull paid status","Build on test company first"],
-  unk:[["design","Product master: Tripletex or webshop?","Felix, accountant"],["design","API in their plan? (maybe Komplett)","Felix"],["design","Accounts / VAT per product?","Accountant"],["design","Import existing customers?","Accountant"],
+  plan:["Today: orders typed in by hand (mostly)","Product master: webshop DB (proposed). Tripletex gets a copy",
+   "One-time: match existing Tripletex products","Push customer + order + invoice","Tripletex sends it (email / EHF)","Pull paid status","Build on test company first"],
+  unk:[["design","OK with webshop as product master?","Felix"],["design","Accounts / VAT per category?","Accountant"],["design","API in their plan? (maybe Komplett)","Felix"],["design","Import existing customers?","Accountant"],
    ["detail","Invoice before or after event?","Felix"],["detail","Card payments booked how?","Accountant"],["detail","Damage: same or separate invoice?","Felix"]],effort:"M"},
 
  {id:"payments",area:"money",icon:"credit-card",title:"Card & Vipps",status:"ok",what:"Stripe + Vipps, live in webshop",
