@@ -21,3 +21,8 @@ Why not import
 <!-- key: google|Who has Ads admin? Agency? -->
 
 Felix has
+
+### Google Ads · Click ID reaches the order?
+<!-- key: google|Click ID reaches the order? -->
+
+We can test
