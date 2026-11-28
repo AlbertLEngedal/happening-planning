@@ -462,9 +462,9 @@ const PLANS=[
   plan:["request → quote → out → back → invoiced → paid","Quote = accept link","B2B tier on customer","Source + click ID"],
   unk:[["felix","How is the B2B bonus paid out?"]],effort:"M"},
 
- {id:"gear",area:"gear",icon:"package",title:"Gear & availability",status:"ok",what:"No double-booking",
-  plan:["Serials: lights, speakers, pricey gear","Count: chairs, tables, bulk","Packages = bundles","Default buffer, tune per product later","DB blocks overlaps","Drinks/snacks: sold"],
-  unk:[],effort:"M"},
+ {id:"gear",area:"gear",icon:"package",title:"Gear & availability",status:"warn",what:"No double-booking",
+  plan:["Packages = bundles","DB blocks overlaps","Drinks/snacks: sold"],
+  unk:[["me","Count or serials?","leaning: serials for pricey gear, count for bulk"],["me","Buffer per item","leaning: default, tune per product later"]],effort:"M"},
 
  {id:"deliveries",area:"delivery",icon:"truck",title:"Deliveries & crew",status:"ok",what:"Ad hoc, no drivers yet",
   plan:["Today: no drivers or own van","Goal: rent a van per delivery","Simple job per order: date, address, gear","Day list + Maps links","Return check","Driver app: not now"],
@@ -510,7 +510,7 @@ const BIG={
   {id:"n-pay",go:"payments",x:20,y:400,w:220,h:64,icon:"credit-card",c:"c-money",t:"Card / Vipps",s:"Stripe, Vipps · live",st:"ok"},
 
   {id:"n-ord",go:"orders",x:310,y:140,w:178,h:72,icon:"clipboard-list",c:"c-orders",t:"Orders & quotes",s:"one record",st:"warn"},
-  {id:"n-gear",go:"gear",x:501,y:140,w:178,h:72,icon:"package",c:"c-gear",t:"Gear & availability",s:"no double-booking",st:"ok"},
+  {id:"n-gear",go:"gear",x:501,y:140,w:178,h:72,icon:"package",c:"c-gear",t:"Gear & availability",s:"no double-booking",st:"warn"},
   {id:"n-del",go:"deliveries",x:692,y:140,w:178,h:72,icon:"truck",c:"c-delivery",t:"Deliveries & crew",s:"ad hoc, simple jobs",st:"ok"},
   {id:"n-rep",go:"google",x:310,y:250,w:178,h:72,icon:"chart-column",c:"c-mkt",t:"Reports",s:"revenue vs ad spend",st:"warn"},
   {id:"n-sync",go:"platform",x:501,y:250,w:178,h:72,icon:"refresh-cw",c:"c-ink",t:"Scheduled syncs",s:"nightly",st:"ok"},
@@ -610,7 +610,7 @@ function drawStack(el,D,groups){
 const FLOW=[
  {area:"orders",icon:"inbox",t:"Request",p:"Webshop, phone, email",where:["supabase","Webshop → Ops"],q:["webshop","Same database?"]},
  {area:"orders",icon:"file-text",t:"Quote",p:"Customer accepts link",where:[null,"Ops"],q:["orders","B2B bonus?"]},
- {area:"gear",icon:"calendar-check",t:"Reserve",p:"Dates + buffer",where:[null,"Ops"]},
+ {area:"gear",icon:"calendar-check",t:"Reserve",p:"Dates + buffer",where:[null,"Ops"],q:["gear","Count or serial?"]},
  {area:"delivery",icon:"route",t:"Plan job",p:"Deliver, pickup, Klikk & hent",where:[null,"Ops"]},
  {area:"delivery",icon:"truck",t:"Out & back",p:"Checklist, return check",where:[null,"Ops"]},
  {area:"money",icon:"receipt",t:"Invoice",p:"Sent by Tripletex",where:["tripletex","Ops → Tripletex"],q:["tripletex","API in plan?"]},

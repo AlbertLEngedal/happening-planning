@@ -21,7 +21,7 @@ Stage 1 (discovery and rough plan) from [stages.md](stages.md). Done so far:
 
 ## Answers so far (2026-11-28, from docs/notes/notes.md)
 - Many orders come by email; Felix replies fast and personally → quick entry form v1, Claude drafting soon.
-- Serials for lights, speakers and pricey gear; count for bulk. Default buffer, tune later.
+- Not decided, to discuss. Leaning: serials for lights, speakers and pricey gear, count for bulk; default buffer, tune per product later.
 - Deliveries are ad hoc: no drivers, no own van (goal: rent per delivery). Keep it a simple job list; no driver app now.
 - Ops is its own app with its own database (not Lovable Cloud); host still open (Supabase or other).
 - Import Tripletex customers. Products edited in one place: Ops or webshop admin (Felix decides).
