@@ -8,10 +8,14 @@ Stage 1 (discovery and rough plan) from [stages.md](stages.md). Done so far:
 - First mockup: [mockups/overview.html](../mockups/overview.html), live at https://albertlengedal.github.io/happening-planning/
   - **Overview view:** app shell with sidebar, "Needs you today" action cards, KPIs with sparklines, deliveries by day (click a day), order pipeline, revenue chart, gear booked per category, upcoming orders, ads (Google/Meta), money owed.
   - **System map view** (sidebar → System map, or `#system`): sources → Happening Ops modules → Tripletex / Google Ads / Meta Ads / maps, a "one order start to finish" strip, and the 3 big open questions.
+- **System plan:** [diagrams/system.html](../diagrams/system.html), live at https://albertlengedal.github.io/happening-planning/ (the site root now opens it). The one place for how the system works underneath: big-picture diagram, one order start to finish, data sketch, a plan card per part (plan + open questions + who answers), and a register of every open question. Plan content lives in the `PLANS` array in the page's script; edit there and both the cards and the register update.
+  - Researched 2026-11-28: Tripletex API needs no approval for our own integration (token made in Tripletex; free test company). Google Ads reporting: Cloud project + "Explorer" access, mostly auto-approved. Meta: own ad account needs Standard access; system user token may need App Review (unverified).
+- UI mockup (Overview) is still at `mockups/overview.html`, linked from the plan page.
 - Not yet shown to Felix.
 
 ## Next steps
-1. Share the live link with Felix. Go through [open-questions.md](open-questions.md) with him, starting with who owns the webshop's Supabase project.
+1. Share the live link with Felix. Go through the open-questions register on the system plan with him, blockers first: who owns the webshop's Supabase project, and will Proffnettside cooperate.
+   - Sign up for a Tripletex test company (no need to wait for Felix).
 2. Get Happening's logo and brand colours. Swap them into the mockup (the current "h" mark is a placeholder; the Tripletex logo is a placeholder too).
 3. Mock up the next screen in detail. Candidates: Orders, Gear & calendar, Deliveries, Invoices, Marketing. Let Felix's answers pick the order.
 4. Start stage 2: data model (customer, order, line item, product/unit, booking period, delivery job, invoice, campaign) and integration boundaries. Write decisions in `decisions/`.
