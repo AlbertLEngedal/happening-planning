@@ -1,5 +1,9 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <title>Happening Ops Overview</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
 <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -19,6 +23,8 @@
   --mono:"Geist Mono",ui-monospace,Consolas,monospace;
 }
 *{box-sizing:border-box}
+body{margin:0}
+[hidden]{display:none!important}
 html,body{background:var(--bg);color:var(--ink)}
 body{font-family:var(--sans);font-size:14px;line-height:1.5}
 button{font:inherit;color:inherit}
@@ -205,6 +211,8 @@ tr:last-child td{border-bottom:0}
   .search{width:100%}
 }
 </style>
+</head>
+<body>
 
 <div class="app">
   <aside class="side">
@@ -246,9 +254,9 @@ tr:last-child td{border-bottom:0}
       <div class="example"><i data-lucide="flask-conical"></i>Mockup. Every name, number and job here is made-up example data.</div>
 
       <div class="todo" aria-label="Needs you today">
-        <div class="card task"><span class="chip c-orders"><i data-lucide="inbox"></i></span><span class="t">3 quote requests waiting</span><span class="s">Oldest is 2 days: Mjåvann Bil AS, customer evening 5 Dec</span><button class="go" style="color:var(--orders)" data-soon>Answer <i data-lucide="arrow-right"></i></button></div>
-        <div class="card task crit"><span class="chip c-crit"><i data-lucide="receipt"></i></span><span class="t">2 invoices overdue</span><span class="s">kr 32 650 in total. Agder Bryggeri is 14 days late</span><button class="go" style="color:var(--crit)" data-soon>Send reminder <i data-lucide="arrow-right"></i></button></div>
-        <div class="card task"><span class="chip c-gear"><i data-lucide="package-search"></i></span><span class="t">4 returns to check</span><span class="s">Tent 6×12 and floor back from Vågsbygd skole</span><button class="go" style="color:var(--gear)" data-soon>Start check <i data-lucide="arrow-right"></i></button></div>
+        <div class="card task"><span class="chip c-orders"><i data-lucide="inbox"></i></span><span class="t">3 quote requests waiting</span><span class="s">Oldest is 2 days: Heia Bil AS, customer evening 5 Dec</span><button class="go" style="color:var(--orders)" data-soon>Answer <i data-lucide="arrow-right"></i></button></div>
+        <div class="card task crit"><span class="chip c-crit"><i data-lucide="receipt"></i></span><span class="t">2 invoices overdue</span><span class="s">kr 32 650 in total. Sørbris Bryggeri is 14 days late</span><button class="go" style="color:var(--crit)" data-soon>Send reminder <i data-lucide="arrow-right"></i></button></div>
+        <div class="card task"><span class="chip c-gear"><i data-lucide="package-search"></i></span><span class="t">4 returns to check</span><span class="s">Tent 6×12 and floor back from Bakkevik skole</span><button class="go" style="color:var(--gear)" data-soon>Start check <i data-lucide="arrow-right"></i></button></div>
         <div class="card task"><span class="chip c-delivery"><i data-lucide="store"></i></span><span class="t">Klikk &amp; hent 16:00–18:00</span><span class="s">7 pickups at Sørlandsparken. 6 of 7 packed</span><button class="go" style="color:var(--delivery)" data-soon>Open list <i data-lucide="arrow-right"></i></button></div>
       </div>
 
@@ -297,9 +305,9 @@ tr:last-child td{border-bottom:0}
           <section class="card">
             <div class="card-h"><span class="chip sm c-money"><i data-lucide="wallet"></i></span><h2>Money owed</h2><span class="note">kr 86 400 across 5 invoices</span></div>
             <div class="inv">
-              <div class="invrow over"><span><b>Agder Bryggeri AS</b><div class="mono">INV-0418 · due 12 Nov</div></span><span class="num"><b>kr 23 750</b><div class="overdue"><i data-lucide="alarm-clock"></i>14 days late</div></span></div>
-              <div class="invrow over"><span><b>Kvadraturen Velforening</b><div class="mono">INV-0421 · due 19 Nov</div></span><span class="num"><b>kr 8 900</b><div class="overdue"><i data-lucide="alarm-clock"></i>7 days late</div></span></div>
-              <div class="invrow"><span><b>Sørlandet Sykehus</b><div class="mono">gear back 24 Nov · not invoiced</div></span><span class="num"><b>kr 31 200</b><div class="note" style="color:var(--money);font-weight:600">ready to invoice</div></span></div>
+              <div class="invrow over"><span><b>Sørbris Bryggeri AS</b><div class="mono">INV-0418 · due 12 Nov</div></span><span class="num"><b>kr 23 750</b><div class="overdue"><i data-lucide="alarm-clock"></i>14 days late</div></span></div>
+              <div class="invrow over"><span><b>Byhagen Velforening</b><div class="mono">INV-0421 · due 19 Nov</div></span><span class="num"><b>kr 8 900</b><div class="overdue"><i data-lucide="alarm-clock"></i>7 days late</div></span></div>
+              <div class="invrow"><span><b>Nordheia Bedriftsidrett</b><div class="mono">gear back 24 Nov · not invoiced</div></span><span class="num"><b>kr 31 200</b><div class="note" style="color:var(--money);font-weight:600">ready to invoice</div></span></div>
             </div>
           </section>
         </div>
@@ -360,12 +368,12 @@ document.getElementById("kpis").innerHTML=[
 /* deliveries */
 const days=[
  ["Mon","23",[["out","07:30","Scenepakke SC3, sound + light","Kilden, Kvadraturen","Van 1",["JA","EM"]]]],
- ["Tue","24",[["in","09:00","Tables 20, chairs 160","Sørlandet Sykehus","Van 2",["MO"]],["out","13:00","Tent 6×12 + floor","Vågsbygd skole","Van 1",["JA","EM","SK"]]]],
- ["Wed","25",[["out","10:00","Bar + 2 fridges","Agder Bryggeri AS","Van 2",["MO"]]]],
- ["Thu","26",[["out","08:00","Christmas party: 30 tables, 240 chairs, lights","Caledonien Hotel","Van 1 + 2",["JA","EM","SK","MO"]],["out","11:30","4× Soundboks, smoke machine","UiA Studentsamskipnaden","Van 2",["MO"]],["slot","16:00","Klikk & hent, 7 pickups","Sørlandsparken","Counter",["FE"]],["in","19:30","Popcorn machine","Lund barnehage","Van 2",["MO"]]]],
- ["Fri","27",[["out","09:30","Slush machine","Tangen VGS","Van 2",["MO"]],["in","15:00","Tent 6×12 + floor","Vågsbygd skole","Van 1",["JA","EM","SK"]]]],
+ ["Tue","24",[["in","09:00","Tables 20, chairs 160","Nordheia Bedriftsidrett","Van 2",["MO"]],["out","13:00","Tent 6×12 + floor","Bakkevik skole","Van 1",["JA","EM","SK"]]]],
+ ["Wed","25",[["out","10:00","Bar + 2 fridges","Sørbris Bryggeri AS","Van 2",["MO"]]]],
+ ["Thu","26",[["out","08:00","Christmas party: 30 tables, 240 chairs, lights","Fjordlys Hotell","Van 1 + 2",["JA","EM","SK","MO"]],["out","11:30","4× Soundboks, smoke machine","Studentforeningen Kjerne","Van 2",["MO"]],["slot","16:00","Klikk & hent, 7 pickups","Sørlandsparken","Counter",["FE"]],["in","19:30","Popcorn machine","Solsikken barnehage","Van 2",["MO"]]]],
+ ["Fri","27",[["out","09:30","Slush machine","Furulia skole","Van 2",["MO"]],["in","15:00","Tent 6×12 + floor","Bakkevik skole","Van 1",["JA","EM","SK"]]]],
  ["Sat","28",[["out","10:00","Toilet trailer, 4 stalls","Julemarked, Torvet","Van 1 + trailer",["JA"]]]],
- ["Sun","29",[["slot","13:00","Klikk & hent returns, 7 due","Skibåsen 8","Warehouse",["FE"]],["in","16:00","Christmas party set","Caledonien Hotel","Van 1 + 2",["JA","EM","SK","MO"]]]]];
+ ["Sun","29",[["slot","13:00","Klikk & hent returns, 7 due","Skibåsen 8","Warehouse",["FE"]],["in","16:00","Christmas party set","Fjordlys Hotell","Van 1 + 2",["JA","EM","SK","MO"]]]]];
 let sel=3;
 function renderDays(){
   document.getElementById("days").innerHTML=days.map(([d,n,j],i)=>`<button class="daybtn${i===sel?" on":""}" role="tab" aria-selected="${i===sel}" data-i="${i}">${i===3?'<span class="today">Today</span>':`<span>${d}</span>`}<b>${n}</b><span class="pips">${j.map(x=>`<i class="${x[0]}"></i>`).join("")}</span></button>`).join("");
@@ -410,12 +418,12 @@ document.querySelectorAll(".gbar").forEach(b=>{const g=gear[b.dataset.i];b.onmou
 
 /* orders */
 const st={Request:"orders",Quote:"orders",Confirmed:"orders",Packing:"gear","Out at event":"delivery"};
-const orders=[["CH","Caledonien Hotel","Business · Premium","Christmas party · today","Tables, chairs, lights","Out at event",64800],
- ["US","UiA Studentsamskipnaden","Business","Semester party · 27 Nov","4× Soundboks, smoke","Packing",9600],
+const orders=[["FH","Fjordlys Hotell","Business · Premium","Christmas party · today","Tables, chairs, lights","Out at event",64800],
+ ["SK","Studentforeningen Kjerne","Business","Semester party · 27 Nov","4× Soundboks, smoke","Packing",9600],
  ["IO","Ingrid Olsen","Private","50th birthday · 28 Nov","Festpakke LL1","Confirmed",1450],
- ["KK","Kristiansand kommune","Framework agreement","Julemarked · 28 Nov","Toilet trailer","Quote",null],
- ["TV","Tangen VGS","Business","Christmas show · 3 Dec","Scenepakke SC3","Confirmed",18900],
- ["MB","Mjåvann Bil AS","Business","Customer evening · 5 Dec","Bar, fridges, tent 4×8","Request",null]];
+ ["BV","Bydel Vest kulturkontor","Framework agreement","Julemarked · 28 Nov","Toilet trailer","Quote",null],
+ ["FS","Furulia skole","Business","Christmas show · 3 Dec","Scenepakke SC3","Confirmed",18900],
+ ["HB","Heia Bil AS","Business","Customer evening · 5 Dec","Bar, fridges, tent 4×8","Request",null]];
 document.getElementById("orders").innerHTML=orders.map(([i,c,k,ev,g,s,a])=>`<tr><td><div class="cust"><span class="av">${i}</span><span>${c}<small>${k}</small></span></div></td><td>${ev}</td><td>${g}</td><td><span class="status" style="color:${C[st[s]]};background:var(--${st[s]==="orders"?"orders":st[s]}-s)">${s==="Quote"?"Quote sent":s}</span></td><td class="num">${a?kr(a):'<span class="note">to quote</span>'}</td></tr>`).join("");
 
 /* ads */
@@ -493,3 +501,5 @@ function route(){const v=location.hash==="#system"?"system":"overview";document.
 document.querySelectorAll(".nav[data-view]").forEach(n=>n.onclick=()=>{location.hash=n.dataset.view;route();scrollTo(0,0)});
 addEventListener("hashchange",route);route();icons();
 </script>
+</body>
+</html>
