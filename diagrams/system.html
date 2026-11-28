@@ -423,6 +423,7 @@ const icon=(o)=>o.logo?`<svg class="logo" viewBox="0 0 24 24">${LOGO[o.logo]}</s
 
 /* ---------- plans: the single source for the cards and the register ---------- */
 const INFO={
+"gear|Scanner: open source or Scandit?": "Check-out and check-in are blind counts: scan or count what is there, Ops finds what is missing. Open source: browser BarcodeDetector (Android) + zxing-wasm (iPhone), free. Scandit: faster on blur, angles and many codes at once, paid, price on request. Build a test page, try both on real labels, pay only if the difference is big and the price is low.",
 "webshop|Database host: Supabase or other?": "Your call: own database, not Lovable Cloud. Supabase gives Postgres plus login, file storage and scheduled jobs in one place, and the webshop already uses it. Plain Postgres (Neon, Railway) is cheaper to leave but you build more yourself.",
 "tripletex|Edit products in Ops or the webshop admin?": "Ops and the webshop share one database, so either screen could edit the same products. Pick one so nobody wonders where to change a price: Ops (built for staff, can show stock and bookings) or the webshop admin (already exists).",
 "webshop|Port the website too?": "Move the public website into the same code as Ops. One system and one login later, but more work now. Ops v1 doesn't need it.",
@@ -463,8 +464,8 @@ const PLANS=[
   unk:[["felix","How is the B2B bonus paid out?"]],effort:"M"},
 
  {id:"gear",area:"gear",icon:"package",title:"Gear & availability",status:"warn",what:"No double-booking",
-  plan:["Packages = bundles","DB blocks overlaps","Drinks/snacks: sold"],
-  unk:[["me","Count or serials?","leaning: serials for pricey gear, count for bulk"],["me","Buffer per item","leaning: default, tune per product later"]],effort:"M"},
+  plan:["Check out / in per project, blind count","QR labels; label stacks for bulk","Consumables: count out, not back","Packages = bundles","DB blocks overlaps"],
+  unk:[["me","Count or serials?","leaning: serials for pricey gear, count for bulk"],["me","Buffer per item","leaning: default, tune per product later"],["me","Scanner: open source or Scandit?","leaning: open source; compare on phones first"]],effort:"M"},
 
  {id:"deliveries",area:"delivery",icon:"truck",title:"Deliveries & crew",status:"ok",what:"Ad hoc, no drivers yet",
   plan:["Today: no drivers or own van","Goal: rent a van per delivery","Simple job per order: date, address, gear","Day list + Maps links","Return check","Driver app: not now"],

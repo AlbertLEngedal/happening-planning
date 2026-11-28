@@ -28,6 +28,11 @@ Stage 1 (discovery and rough plan) from [stages.md](stages.md). Done so far:
 - Import Tripletex customers. Products edited in one place: Ops or webshop admin (Felix decides).
 - Felix owns Google Ads and Meta Business Manager. Meta is analytics only, not day one.
 
+## Inventory direction (2026-11-28, leaning)
+- Check-out and check-in per project from the pick list. Blind count: staff scan/count what is there, Ops decides what is missing.
+- Serialised: scan each. Bulk: count, or scan a labelled stack/crate. Consumables: count out, not expected back.
+- Scanning must be near-instant: continuous camera mode, QR/Data Matrix labels. Open source first (BarcodeDetector + zxing-wasm); compare with a Scandit trial and only pay if clearly faster and cheap.
+
 ## Who decides
 - **Felix:** major calls (scope, money, keeping Lovable) and how the product feels to use. Only these go to him.
 - **Me (builder):** all design decisions. Questions to the accountant, agency or Felix that are just facts are mine to gather.
