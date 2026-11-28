@@ -211,6 +211,12 @@ td.area i.d{width:8px;height:8px;border-radius:3px;display:inline-block}
 
 @media (max-width:860px){.plans,.cols{grid-template-columns:1fr}}
 
+/* (i) context on decisions */
+.inf{display:inline-grid;place-items:center;width:18px;height:18px;margin-left:6px;padding:0;border-radius:50%;border:1.5px solid var(--faint);background:none;color:var(--muted);font:italic 600 11px/1 Georgia,serif;cursor:pointer;vertical-align:1px;position:relative}
+.inf::after{content:"";position:absolute;inset:-12px}
+.inf.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.infotext{display:block;margin-top:6px;padding:8px 10px;border-radius:8px;background:var(--soft);color:var(--ink);font-size:13px;line-height:1.5;font-weight:400;cursor:auto;-webkit-user-select:text;user-select:text}
+.infotext[hidden]{display:none}
 /* notes, sheet, toast, bottom nav */
 .notebar button.link{border:0;background:none;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:6px 4px}
 .reg tr.note textarea{font-size:16px;overflow:hidden}
@@ -408,6 +414,28 @@ const ST={ok:["s-ok","p-ok","Clear"],warn:["s-warn","p-warn","Open"],block:["s-b
 const icon=(o)=>o.logo?`<svg class="logo" viewBox="0 0 24 24">${LOGO[o.logo]}</svg>`:`<i data-lucide="${o.icon}"></i>`;
 
 /* ---------- plans: the single source for the cards and the register ---------- */
+const INFO={
+"webshop|Port the website too?": "Move the public website into the same code as Ops. One system and one login later, but more work now. Ops v1 doesn't need it.",
+"webshop|Lovable Cloud or own Supabase?": "Lovable Cloud runs Supabase for you and may not give us direct database access. Ops needs that access to share the webshop's database (decision 0005). An own Supabase project gives full access.",
+"webshop|Keep editing in Lovable, or hand it over?": "If Felix keeps changing the webshop in Lovable while Ops is built in code on the same database, changes can collide. Either he keeps Lovable for the shop only, or the code moves to GitHub and is maintained here.",
+"intake|Share of email vs webshop orders": "How many orders come by email or phone compared with the webshop. Few: a quick manual entry form is enough. Many: let Claude draft orders from the inbox early.",
+"orders|How is the B2B bonus paid out?": "B2B customers earn a bonus by tier. Paid as a discount on each invoice, a credit note, or a payout once a year? Decides how Ops and Tripletex handle it.",
+"gear|Count or serials?": "Count: “40 chairs in stock”. Serials: each unit has its own ID, so you know which speaker went where and its condition, but each one must be scanned or picked.",
+"gear|Buffer per item": "Time blocked before and after a rental for transport, cleaning and checks. One default, or set per product (a tent needs more than a speaker)? Affects what shows as available.",
+"deliveries|Should drivers use a phone app?": "A phone view with the day's jobs, addresses, a load checklist and the return check. The alternative is a shared day sheet. Changes how drivers work every day.",
+"deliveries|Vans, stops per day": "The number of vans and typical stops per day decide whether a simple day board is enough or route planning is needed.",
+"tripletex|Edit products only in the webshop admin?": "Products exist in both the webshop and Tripletex today, with no master. Proposal (0004): edit them only in the webshop admin, and Tripletex gets a copy. Felix would stop editing products in Tripletex.",
+"tripletex|Accounts / VAT per category": "Which ledger account and VAT code rentals, sales and delivery use, so invoices Ops pushes to Tripletex are booked correctly.",
+"tripletex|API in their Tripletex plan?": "Basis: no API found. Smart: API is a monthly add-on (about 129 kr). Pro and Komplett: integrations included. Prices from third-party sources; check tripletex.no.",
+"tripletex|Import existing customers?": "Customers already in Tripletex: import them into Ops once and match, or start fresh and link each one on their next order.",
+"payments|How payments reach Tripletex today": "Stripe and Vipps payouts: booked by hand, through bank integration, or a plugin? Ops must not book them twice.",
+"google|Who has Ads admin? Agency?": "Reading ad spend through the API needs admin access to the Google Ads account. If an agency owns it, they have to grant access.",
+"google|Click ID reaches the order?": "Ad clicks carry an ID (gclid). It has to be saved with the webshop order to tie revenue to ads. Needs a test order placed from an ad.",
+"meta|App Review needed?": "Reading our own ad account with a system user may need Meta's App Review. Test it before relying on it.",
+"meta|Who owns Business Manager?": "API access goes through Meta Business Manager. Need its owner to add a system user for Ops.",
+"platform|Same project as webshop? (0005: yes)": "Decision 0005: Ops is a separate app on the webshop's database. Works only if we get direct database access (see Lovable Cloud)."
+};
+
 const PLANS=[
  {id:"webshop",area:"orders",logo:"supabase",title:"Webshop",status:"warn",
   what:"Lovable · Supabase · Felix",
@@ -599,7 +627,7 @@ function renderPlans(filter){
     ${p.answer?`<div class="answer"><i data-lucide="circle-check"></i><div>${p.answer}</div></div>`:""}
     <div class="cols">
       <div><h4><i data-lucide="list-checks"></i>Plan</h4><ul class="do">${p.plan.map(li).join("")}</ul></div>
-      <div><h4><i data-lucide="circle-help"></i>Decide</h4>${p.unk.length?`<ul class="unk">${p.unk.map(([l,q,w])=>`<li data-note="${p.id}|${q}" title="Write a note"><span class="lvl ${LV[l][0]}">${LV[l][1]}</span><span>${q}${w?`<span class="who">${w}</span>`:""}</span></li>`).join("")}</ul>`:`<div style="color:var(--faint);font-size:13px">None</div>`}</div>
+      <div><h4><i data-lucide="circle-help"></i>Decide</h4>${p.unk.length?`<ul class="unk">${p.unk.map(([l,q,w])=>`<li data-note="${p.id}|${q}" title="Write a note"><span class="lvl ${LV[l][0]}">${LV[l][1]}</span><span>${q}${INFO[`${p.id}|${q}`]?`<button type="button" class="inf" aria-label="More context" aria-expanded="false">i</button>`:""}${w?`<span class="who">${w}</span>`:""}${INFO[`${p.id}|${q}`]?`<span class="infotext" hidden>${INFO[`${p.id}|${q}`]}</span>`:""}</span></li>`).join("")}</ul>`:`<div style="color:var(--faint);font-size:13px">None</div>`}</div>
     </div>
     </article>`}).join("");
   lucide.createIcons();
@@ -612,7 +640,7 @@ fl.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
 
 /* ---------- register ---------- */
 const rows=PLANS.flatMap(p=>p.unk.map(([l,q,w])=>({l,q,w,p})));
-["felix","me"].forEach(o=>document.querySelector(`#reg-${o} tbody`).innerHTML=rows.filter(r=>r.l===o).map(r=>`<tr class="dec" data-note="${r.p.id}|${r.q}"><td>${r.q}<i data-lucide="pencil"></i></td>
+["felix","me"].forEach(o=>document.querySelector(`#reg-${o} tbody`).innerHTML=rows.filter(r=>r.l===o).map(r=>`<tr class="dec" data-note="${r.p.id}|${r.q}"><td>${r.q}${INFO[`${r.p.id}|${r.q}`]?`<button type="button" class="inf" aria-label="More context" aria-expanded="false">i</button>`:""}<i data-lucide="pencil"></i>${INFO[`${r.p.id}|${r.q}`]?`<span class="infotext" hidden>${INFO[`${r.p.id}|${r.q}`]}</span>`:""}</td>
   <td class="area"><a href="#${r.p.id}" data-go="${r.p.id}"><i class="d" style="background:${COL[r.p.area]}"></i>${r.p.title}</a></td><td style="color:var(--muted);white-space:nowrap">${r.w||""}</td></tr>`).join(""));
 
 /* ---------- notes on decisions ----------
@@ -715,9 +743,10 @@ function openNote(tr){
   if(matchMedia("(hover:hover)").matches)ta.focus();   // on phones, wait for a tap so the keyboard doesn't jump up
 }
 document.querySelectorAll(".reg").forEach(t=>t.addEventListener("click",e=>{
-  if(e.target.closest("a"))return;const tr=e.target.closest("tr.dec");if(tr)openNote(tr);
+  if(e.target.closest("a,.inf,.infotext"))return;const tr=e.target.closest("tr.dec");if(tr)openNote(tr);
 }));
 document.getElementById("planlist").addEventListener("click",e=>{
+  if(e.target.closest(".inf,.infotext"))return;
   const li=e.target.closest("li[data-note]");if(!li)return;
   const tr=[...document.querySelectorAll("tr.dec")].find(t=>t.dataset.note===li.dataset.note);if(!tr)return;
   if(!(tr.nextElementSibling&&tr.nextElementSibling.classList.contains("note")))openNote(tr);
@@ -727,6 +756,12 @@ document.getElementById("notecopy").addEventListener("click",async e=>{
   await navigator.clipboard.writeText(toMd());toast("Notes copied");
 });
 loadSaved().catch(()=>{}).finally(markNotes);
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest(".inf");if(!b)return;
+  const t=b.parentElement.querySelector(".infotext");if(!t)return;
+  t.hidden=!t.hidden;b.setAttribute("aria-expanded",String(!t.hidden));b.classList.toggle("on",!t.hidden);
+});
 
 /* ---------- phone: bottom tab bar, keyboard, no pinch zoom ---------- */
 const bn=document.querySelector(".bnav");
