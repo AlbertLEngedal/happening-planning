@@ -11,3 +11,8 @@ Own database but well have to discuss wether that should be supabase
 <!-- key: gear|Count or serials? -->
 
 Simple but scalable and intuitive serial system for things like lights speakers and expensive stuff. Maybe for chais and sutch, but may be more of a hasle than needed
+
+### Tripletex · Import existing customers?
+<!-- key: tripletex|Import existing customers? -->
+
+Why not import
