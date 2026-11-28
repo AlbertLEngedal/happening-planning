@@ -232,7 +232,7 @@ const PLANS=[
   answer:"Already has: orders, customers, products, packages, admin, Stripe, Vipps, order emails.",
   plan:[{opts:[["A. Ops in the same database","add ops tables + screens, no sync",true],["B. Separate Ops","copies orders over, two systems"]]},
    "Don't rebuild what his admin already does"],
-  unk:[["design","Lovable Cloud or his own Supabase account?","Felix"],["design","Keep building in Lovable, or move to code?","Felix"],
+  unk:[["design","Port the website too? (scope)","Felix"],["design","Lovable Cloud? (probably) Direct DB access?","Check in Lovable"],["design","Keep editing in Lovable, or move to GitHub + Claude Code?","Felix"],
    ["detail","Share of orders by email?","Felix"]],
   effort:"S"},
 
@@ -254,8 +254,8 @@ const PLANS=[
 
  {id:"tripletex",area:"money",logo:"tripletex",title:"Tripletex",status:"ok",what:"Accounting stays there",
   answer:"API: yes. Own use, no approval. Free test company.",
-  plan:["Push customer + order + invoice","Tripletex sends it (email / EHF)","Pull paid status","Build on test company first"],
-  unk:[["design","Orders typed into Tripletex by hand today?","Felix"],["design","API in their plan? (maybe Komplett)","Felix"],["design","Accounts / VAT per product?","Accountant"],["design","Import existing customers?","Accountant"],
+  plan:["Today: orders typed in by hand (mostly)","Products already in Tripletex → map to webshop products","Push customer + order + invoice","Tripletex sends it (email / EHF)","Pull paid status","Build on test company first"],
+  unk:[["design","Product master: Tripletex or webshop?","Felix, accountant"],["design","API in their plan? (maybe Komplett)","Felix"],["design","Accounts / VAT per product?","Accountant"],["design","Import existing customers?","Accountant"],
    ["detail","Invoice before or after event?","Felix"],["detail","Card payments booked how?","Accountant"],["detail","Damage: same or separate invoice?","Felix"]],effort:"M"},
 
  {id:"payments",area:"money",icon:"credit-card",title:"Card & Vipps",status:"ok",what:"Stripe + Vipps, live in webshop",
