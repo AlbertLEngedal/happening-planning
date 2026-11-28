@@ -103,23 +103,25 @@ section>.sh p{margin:0;color:var(--muted);flex-basis:100%;max-width:800px}
 .filters button{font:inherit;font-size:12.5px;font-weight:500;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
 .filters button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .filters button i{width:8px;height:8px;border-radius:50%;display:inline-block}
-.plans{display:grid;gap:14px}
-.plan{padding:18px 20px;scroll-margin-top:80px;transition:box-shadow .3s,border-color .3s}
+.plans{display:grid;grid-template-columns:repeat(auto-fill,minmax(540px,1fr));gap:14px;align-items:start}
+.plan{padding:14px 16px;scroll-margin-top:80px;transition:box-shadow .3s,border-color .3s}
 .plan.flash{border-color:var(--ink);box-shadow:0 0 0 4px rgba(15,23,41,.08)}
 .plan-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .plan-h .ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none}
 .plan-h .ic .logo{width:20px;height:20px}
 .plan-h h3{margin:0;font-size:16px;font-weight:620;letter-spacing:-.01em}
-.plan-h .what{color:var(--muted);font-size:13px;flex-basis:100%;margin-top:-4px;padding-left:46px}
+.plan-h .what{color:var(--muted);font-size:13px}
+.effort{font-family:var(--mono);font-size:11px;color:var(--faint);border:1px solid var(--line);border-radius:5px;padding:0 5px;margin-left:auto}
+.effort+.pill{margin-left:0}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;margin-left:auto}
 .pill i{width:7px;height:7px;border-radius:50%;display:inline-block}
 .p-ok{background:var(--ok-s);color:var(--ok)} .p-ok i{background:var(--ok)}
 .p-warn{background:var(--warn-s);color:var(--warn)} .p-warn i{background:#e0a331}
 .p-block{background:var(--crit-s);color:var(--crit)} .p-block i{background:var(--crit)}
 .p-later{background:var(--soft);color:var(--muted)} .p-later i{background:var(--faint)}
-.answer{margin:14px 0 0;padding:10px 12px;border-radius:9px;background:var(--ok-s);color:#145c35;font-size:13px;display:flex;gap:9px}
+.answer{margin:10px 0 0;padding:10px 12px;border-radius:9px;background:var(--ok-s);color:#145c35;font-size:13px;display:flex;gap:9px}
 .answer .lucide{color:var(--ok);margin-top:2px}
-.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;margin-top:14px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:12px}
 .cols h4{margin:0 0 8px;font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--faint);font-weight:600;display:flex;align-items:center;gap:6px}
 .cols h4 .lucide{width:13px;height:13px}
 .cols ul{margin:0;padding:0;list-style:none;display:grid;gap:7px}
@@ -149,7 +151,7 @@ td.area i.d{width:8px;height:8px;border-radius:3px;display:inline-block}
 .src{font-size:12.5px;color:var(--muted);display:grid;gap:4px;padding:14px 18px}
 .src a{color:var(--muted)}
 
-@media (max-width:860px){.cols{grid-template-columns:1fr}.plan-h .what{padding-left:0}}
+@media (max-width:860px){.plans,.cols{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -162,43 +164,43 @@ td.area i.d{width:8px;height:8px;border-radius:3px;display:inline-block}
 
 <main>
 <div class="hero">
-  <h1>How Happening Ops works underneath</h1>
-  <p>The system behind the screens: where data comes from, where it lives, what talks to what, and for each part what we plan to do and what we don't know yet. Click any box in a diagram to jump to its plan.</p>
+  <h1>Happening Ops: system plan</h1>
+  <p>Data, integrations, open questions. Click a box for its plan.</p>
   <div class="keys">
     <div class="k"><b>Area</b><span class="sw"><i style="background:var(--orders)"></i>Orders</span><span class="sw"><i style="background:var(--gear)"></i>Gear</span><span class="sw"><i style="background:var(--delivery)"></i>Deliveries</span><span class="sw"><i style="background:var(--money)"></i>Money</span><span class="sw"><i style="background:var(--mkt)"></i>Marketing</span></div>
-    <div class="k"><b>Status</b><span class="sw"><i class="s-ok" style="border-radius:50%"></i>Plan is clear</span><span class="sw"><i class="s-warn" style="border-radius:50%"></i>Needs answers</span><span class="sw"><i class="s-block" style="border-radius:50%"></i>Blocks other work</span><span class="sw"><i class="s-later" style="border-radius:50%"></i>Later</span></div>
-    <div class="k"><b>Lines</b><span class="sw"><span class="ln"></span>we know how</span><span class="sw"><span class="ln d"></span>depends on an open question</span></div>
+    <div class="k"><b>Status</b><span class="sw"><i class="s-ok" style="border-radius:50%"></i>Clear</span><span class="sw"><i class="s-warn" style="border-radius:50%"></i>Open</span><span class="sw"><i class="s-block" style="border-radius:50%"></i>Blocker</span><span class="sw"><i class="s-later" style="border-radius:50%"></i>Later</span></div>
+    <div class="k"><b>Lines</b><span class="sw"><span class="ln"></span>known</span><span class="sw"><span class="ln d"></span>open question</span></div>
   </div>
 </div>
 
 <section id="map">
-  <div class="sh"><span class="n">01</span><h2>The big picture</h2><p>Work comes in on the left. Happening Ops keeps one database in the middle. Outside systems sit on the right: Tripletex does the accounting, the ad platforms only report numbers to us. People use it from the bottom.</p></div>
+  <div class="sh"><span class="n">01</span><h2>Big picture</h2></div>
   <div class="card scroll"><div class="dia" id="bigmap" style="width:1180px;height:690px"></div></div>
 </section>
 
 <section id="order">
-  <div class="sh"><span class="n">02</span><h2>One order, start to finish</h2><p>The same order, step by step. Each step shows which system holds the data at that moment and the question that could change how the step works.</p></div>
+  <div class="sh"><span class="n">02</span><h2>One order, start to finish</h2></div>
   <div class="card scroll"><div class="flow" id="flow"></div></div>
 </section>
 
 <section id="data">
-  <div class="sh"><span class="n">03</span><h2>What we store</h2><p>The core records and how they connect. A first sketch for stage 2, not a final schema. The dashed records are the ones whose shape depends on an open question.</p></div>
+  <div class="sh"><span class="n">03</span><h2>Data</h2><p>First sketch. Dashed = depends on an open question.</p></div>
   <div class="card scroll"><div class="dia" id="datamap" style="width:1180px;height:400px"></div></div>
 </section>
 
 <section id="plans">
-  <div class="sh"><span class="n">04</span><h2>Plan per part</h2><p>What we intend to do, and what we still need to find out before we can build it.</p></div>
+  <div class="sh"><span class="n">04</span><h2>Plan per part</h2></div>
   <div class="filters" id="filters"></div>
   <div class="plans" id="planlist"></div>
 </section>
 
 <section id="register">
-  <div class="sh"><span class="n">05</span><h2>All open questions</h2><p>Every uncertainty from the plans above, in one list. Blockers first: they decide the shape of everything else.</p></div>
-  <div class="card scroll"><table id="reg"><thead><tr><th>Impact</th><th>Question</th><th>Part</th><th>Who can answer</th></tr></thead><tbody></tbody></table></div>
+  <div class="sh"><span class="n">05</span><h2>Open questions</h2><p>Blockers first.</p></div>
+  <div class="card scroll"><table id="reg"><thead><tr><th></th><th>Question</th><th>Part</th><th>Ask</th></tr></thead><tbody></tbody></table></div>
 </section>
 
 <section>
-  <div class="sh"><span class="n">06</span><h2>Sources</h2><p>Checked 2026-11-28. API access rules change, so recheck before building.</p></div>
+  <div class="sh"><span class="n">06</span><h2>Sources</h2><p>Checked 2026-11-28.</p></div>
   <div class="card src">
     <a href="https://developer.tripletex.no/docs/documentation/authentication-and-tokens">Tripletex: authentication and tokens</a>
     <a href="https://developer.tripletex.no/docs/documentation/getting-started/1-creating-a-test-account">Tripletex: creating a test account</a>
@@ -220,213 +222,102 @@ const LOGO={
   meta:`<path d="M3 12c0-3.3 1.8-5 3.7-5 2.5 0 3.9 2.8 5.3 5s2.8 5 5.3 5c1.9 0 3.7-1.7 3.7-5s-1.8-5-3.7-5c-2.5 0-3.9 2.8-5.3 5s-2.8 5-5.3 5C4.8 17 3 15.3 3 12z" fill="none" stroke="#0866ff" stroke-width="2.4"/>`
 };
 const COL={orders:"#2f6fdf",gear:"#7b4fd8",delivery:"#e46f17",money:"#0e9484",mkt:"#cf3d8a",ink:"#0f1729"};
-const ST={ok:["s-ok","p-ok","Plan is clear"],warn:["s-warn","p-warn","Needs answers"],block:["s-block","p-block","Blocks other work"],later:["s-later","p-later","Later"]};
+const ST={ok:["s-ok","p-ok","Clear"],warn:["s-warn","p-warn","Open"],block:["s-block","p-block","Blocker"],later:["s-later","p-later","Later"]};
 const icon=(o)=>o.logo?`<svg class="logo" viewBox="0 0 24 24">${LOGO[o.logo]}</svg>`:`<i data-lucide="${o.icon}"></i>`;
 
 /* ---------- plans: the single source for the cards and the register ---------- */
 const PLANS=[
- {id:"webshop",area:"orders",logo:"supabase",title:"Webshop and its database",status:"block",
-  what:"happening-utleie.com: a custom webshop by Proffnettside AS, running on Supabase. Today's orders and products most likely live there.",
-  plan:[
-   "Decide how Ops and the webshop share orders. Three ways, each a real option:",
-   {opts:[["A. Copy orders in","Ops watches the webshop database for new orders (a Supabase database webhook) and copies each one in. The webshop stays as it is.",true],
-          ["B. Share one database","Ops tables live in the webshop's Supabase project. Quick to start, but every change to their schema can break us."],
-          ["C. Ops becomes the backend","The webshop reads products, prices and live availability from Ops. The most work. Only worth it if the webshop must show what's actually free on a date."]]},
-   "Start with A, keep C as a later step if Felix wants live availability on the website.",
-   "Products and prices: decide which side owns them. If the webshop's catalogue is the master, Ops imports it; if Ops is, the webshop reads from us."
-  ],
-  unk:[
-   ["block","Who owns the webshop's Supabase project, and can we get access (read-only is enough for option A)?","Felix, Proffnettside"],
-   ["block","Will Proffnettside cooperate, and does the contract allow a third party to connect?","Felix"],
-   ["design","What does an order look like in their database: rental dates, customer, delivery choice, payment status?","Proffnettside (schema export)"],
-   ["design","Should the webshop show real availability per date? That pushes us towards option C.","Felix"],
-  ],
-  find:"Ask Felix who owns it, then ask Proffnettside for a schema export and a read-only key.",effort:"Small for A, large for C"},
+ {id:"webshop",area:"orders",logo:"supabase",title:"Webshop",status:"block",
+  what:"Proffnettside AS · Supabase",
+  plan:[{opts:[["A. Copy orders in","webhook on new order",true],["B. Share their database","fast, fragile"],["C. Ops is the backend","live availability on site, most work"]]},
+   "Start A, maybe C later"],
+  unk:[["block","Who owns the Supabase project?","Felix"],["block","Will Proffnettside cooperate?","Felix"],
+   ["design","What's in an order there?","Proffnettside"],["design","Live availability on the site?","Felix"]],
+  effort:"S (A) · L (C)"},
 
- {id:"intake",area:"orders",icon:"mail",title:"Email, phone and the contact form",status:"warn",
-  what:"Orders that don't come through the webshop: phone calls, emails, the contact form, quotes for \"price on request\" items.",
-  plan:[
-   "Version 1: a project manager types the order into Ops with a fast form (customer search, product picker, dates). Same order record as webshop orders.",
-   "Later, with Claude: read the shared inbox and draft the order for a person to check and confirm.",
-  ],
-  unk:[
-   ["design","Roughly what share of orders come by phone or email versus the webshop?","Felix"],
-   ["detail","Which mail system do they use (Google Workspace, Microsoft 365, other)? Decides how the inbox is read later.","Felix"],
-  ],
-  find:"Ask Felix to estimate, or count a month of orders.",effort:"Small"},
+ {id:"intake",area:"orders",icon:"mail",title:"Email & phone",status:"warn",what:"Orders outside the webshop",
+  plan:["v1: PM types it in","Later: Claude drafts from inbox"],
+  unk:[["design","Share vs webshop orders?","Felix"],["detail","Gmail or Microsoft 365?","Felix"]],effort:"S"},
 
- {id:"orders",area:"orders",icon:"clipboard-list",title:"Orders and quotes",status:"warn",
-  what:"The heart of Ops. One order record no matter where it came from, moving through clear steps.",
-  plan:[
-   "<b>Steps:</b> request → quote sent → confirmed → out → returned → invoiced → paid. Every screen in the mockup reads from these.",
-   "Quotes: generated from the order as a link or PDF the customer accepts. Accepting confirms the order and reserves the gear.",
-   "B2B customers carry their tier (Standard / Premium) and any framework agreement, so member prices apply on their own.",
-   "Each order stores where it came from (webshop, phone, ad click), which is what lets us tie revenue to ad spend later.",
-  ],
-  unk:[
-   ["design","How is the 5% / 8% B2B bonus paid out: discount on the next order, credit note, or yearly payment? This decides how it's booked.","Felix, accountant"],
-   ["detail","Do quotes need a signature, or is a click to accept enough? Any deposit before the event?","Felix"],
-   ["detail","Can a confirmed order still change (more chairs, other dates), and how often does it happen?","Felix"],
-  ],
-  find:"Walk through two or three real orders with Felix, one of each kind.",effort:"Medium"},
+ {id:"orders",area:"orders",icon:"clipboard-list",title:"Orders & quotes",status:"warn",what:"One record, all sources",
+  plan:["request → quote → confirmed → out → returned → invoiced → paid","Quote = link to accept","B2B tier on customer","Source + click ID on order"],
+  unk:[["design","How is the B2B bonus paid out?","Felix, accountant"],["detail","Deposit? Signature?","Felix"],["detail","Changes after confirm?","Felix"]],effort:"M"},
 
- {id:"gear",area:"gear",icon:"package",title:"Gear and availability",status:"warn",
-  what:"What Happening owns, what's booked when, and the rule that nothing gets double-booked.",
-  plan:[
-   "Products (what the customer rents) with a stock count. Items that matter one by one, such as the sound system or a toilet trailer, get individual units with a serial number.",
-   "Packages (\"Festpakke\", \"Scenepakke\") are bundles of products, so booking a package reserves its parts.",
-   "A reservation is product or unit + quantity + from–to, with a buffer before and after for loading, transport and cleaning.",
-   "Double-booking is stopped by the database itself (a Postgres exclusion rule on date ranges), not by app code. Built into Postgres, nothing to hand-roll.",
-   "Drinks and snacks are sold, not rented: they reduce stock instead of being reserved.",
-  ],
-  unk:[
-   ["design","Is gear tracked by count only, or do some items need individual tracking (serial number, condition, service history)?","Felix"],
-   ["design","How much buffer does each kind of gear need between two rentals?","Felix, warehouse"],
-   ["detail","When they run out, do they rent from partners? If so, Ops needs to record borrowed gear.","Felix"],
-   ["detail","Is there a stock list anywhere today we can import, or do we count from scratch?","Felix"],
-  ],
-  find:"Get the current product list and a rough count per item from Felix.",effort:"Medium"},
+ {id:"gear",area:"gear",icon:"package",title:"Gear & availability",status:"warn",what:"No double-booking",
+  plan:["Products with stock count","Units with serial only where needed","Packages = bundles","Reservation = dates + buffer","Postgres blocks overlaps","Drinks/snacks: sold, not rented"],
+  unk:[["design","Count or serial numbers?","Felix"],["design","Buffer per item?","Felix"],["detail","Rent from partners?","Felix"],["detail","Existing stock list?","Felix"]],effort:"M"},
 
- {id:"deliveries",area:"delivery",icon:"truck",title:"Deliveries, rigging and crew",status:"warn",
-  what:"Every order that isn't self-pickup turns into jobs: deliver and rig, then pick up. Klikk & hent are fixed-time pickup jobs with no vehicle.",
-  plan:[
-   "Jobs are created from the order automatically. The day board shows jobs per vehicle and per person.",
-   "A driver's phone view: today's list, address, a map link, a checklist of what to load, a photo when gear comes back.",
-   "Addresses: Kartverket's free address search, so every address is a real Norwegian address with coordinates.",
-   "Routes: start with \"open in Google Maps\". Only add route planning (OSRM or Google Routes) if there are many stops a day.",
-   "Return check: on pickup, mark missing or damaged items. That feeds the invoice and the gear's condition.",
-  ],
-  unk:[
-   ["design","How many vehicles and drivers, and how many stops on a busy Friday?","Felix"],
-   ["design","Do drivers and crew need the app, or is a printed or shared day list enough for now?","Felix, drivers"],
-   ["detail","Is rigging time (crew hours on site) planned the same way as driving, or separately?","Felix"],
-  ],
-  find:"Ask Felix to describe last busy weekend: who drove where.",effort:"Medium"},
+ {id:"deliveries",area:"delivery",icon:"truck",title:"Deliveries & crew",status:"warn",what:"Deliver, rig, pick up",
+  plan:["Jobs auto-created from order","Day board per vehicle","Driver phone view + checklist","Kartverket addresses","Google Maps links, no route optimiser yet","Return check: missing / damaged"],
+  unk:[["design","Vehicles, stops per day?","Felix"],["design","Drivers need an app?","Felix"],["detail","Plan crew hours too?","Felix"]],effort:"M"},
 
- {id:"tripletex",area:"money",logo:"tripletex",title:"Invoicing and Tripletex",status:"ok",
-  what:"Tripletex stays the accounting system. Ops never does bookkeeping. It hands finished orders to Tripletex and reads back whether they're paid.",
-  answer:"Do we need an API, and is it easy to get? Yes, and yes. Tripletex has a full REST API. Because this is our own integration for one company, Tripletex's docs say the token is made inside Tripletex under API access, with no approval from Tripletex needed. A free test company is available almost straight away through a form.",
-  plan:[
-   "When an order is returned and checked, Ops creates it in Tripletex: the customer (if new), the order lines, then the invoice. Tripletex sends it by email or EHF.",
-   "Ops reads payment status back from Tripletex, nightly or every hour. That's where \"money owed\" in the mockup comes from.",
-   "Each customer in Ops keeps its Tripletex customer number, so there's never a duplicate.",
-   "Build and test everything against the Tripletex test company (api-test.tripletex.tech) before touching the real one.",
-  ],
-  unk:[
-   ["design","Does Happening's Tripletex plan include API access? One integration vendor says it needs the Komplett plan. Check in their account.","Felix (Tripletex account)"],
-   ["design","Which products, accounts and VAT codes do the order lines go to in Tripletex?","Accountant"],
-   ["design","Customers already in Tripletex: import them once and match, or start fresh?","Felix, accountant"],
-   ["detail","Invoice after the event, or prepay / deposit before? Do both happen?","Felix"],
-   ["detail","How are card payments from the webshop recorded in Tripletex today?","Accountant"],
-   ["detail","Damaged or missing gear: added to the invoice, or a separate invoice?","Felix"],
-  ],
-  find:"Ask Felix to open Tripletex → his profile → API access and see if \"New token\" is there. Sign up for the test company ourselves today.",effort:"Medium. Their support is written only, 1–3 working days."},
+ {id:"tripletex",area:"money",logo:"tripletex",title:"Tripletex",status:"ok",what:"Accounting stays there",
+  answer:"API: yes. Own use, no approval. Free test company.",
+  plan:["Push customer + order + invoice","Tripletex sends it (email / EHF)","Pull paid status","Build on test company first"],
+  unk:[["design","API in their plan? (maybe Komplett)","Felix"],["design","Accounts / VAT per product?","Accountant"],["design","Import existing customers?","Accountant"],
+   ["detail","Invoice before or after event?","Felix"],["detail","Card payments booked how?","Accountant"],["detail","Damage: same or separate invoice?","Felix"]],effort:"M"},
 
- {id:"payments",area:"money",icon:"credit-card",title:"Card and Vipps payments",status:"warn",
-  what:"Customers can pay by card, by invoice, or reserve without paying. Vipps is \"coming soon\" on the site.",
-  plan:[
-   "Leave payments in the webshop for version 1. Ops only records whether an order is paid, and how.",
-   "Don't build Vipps ourselves until we know whether Proffnettside is already doing it.",
-  ],
-  unk:[
-   ["design","Which payment provider does the webshop use for cards, and does it tell us when a payment lands?","Proffnettside"],
-   ["detail","Who is building Vipps, and when?","Felix"],
-  ],
-  find:"Ask Proffnettside along with the database question.",effort:"Small in v1"},
+ {id:"payments",area:"money",icon:"credit-card",title:"Card & Vipps",status:"warn",what:"Stays in webshop for v1",
+  plan:["Ops only stores paid / not paid"],
+  unk:[["design","Which card provider?","Proffnettside"],["detail","Who builds Vipps?","Felix"]],effort:"S"},
 
- {id:"google",area:"mkt",logo:"google",title:"Google Ads",status:"warn",
-  what:"Reporting only: how much was spent, and what it brought in. We don't create or change campaigns.",
-  answer:"Getting API access is easy for reporting. Since September 2026 access is tied to a Google Cloud project instead of a developer token. Our level (\"Explorer\") is approved automatically in most cases, works on the real ad account, and allows 2,880 requests a day, far more than a nightly import needs.",
-  plan:[
-   "Nightly import of spend, clicks and conversions per campaign per day into Ops.",
-   "Revenue per campaign: store the ad click ID (gclid) and campaign tags on each order, so we match orders to campaigns ourselves.",
-   "Set up: Google Cloud project → turn on the Google Ads API → apply for Explorer access → connect with an account that can see Happening's ads.",
-  ],
-  unk:[
-   ["design","Who runs the Google Ads account: Felix, or an agency? We need someone with access to approve the connection.","Felix"],
-   ["design","Does the webshop pass the click ID and campaign tags through to the order? If not, we can't link revenue to ads.","Proffnettside"],
-   ["detail","Is conversion tracking set up on the webshop today?","Felix or agency"],
-  ],
-  find:"Ask Felix who has admin access to Google Ads.",effort:"Small"},
+ {id:"google",area:"mkt",logo:"google",title:"Google Ads",status:"warn",what:"Read numbers only",
+  answer:"API: easy. Cloud project, Explorer access, auto-approved.",
+  plan:["Nightly spend / clicks / conversions","Match orders by click ID"],
+  unk:[["design","Who has admin? Agency?","Felix"],["design","Click ID reaches the order?","Proffnettside"],["detail","Conversion tracking on?","Felix"]],effort:"S"},
 
- {id:"meta",area:"mkt",logo:"meta",title:"Meta Ads (Facebook, Instagram)",status:"warn",
-  what:"Same as Google: read the numbers, don't touch the campaigns.",
-  plan:[
-   "Nightly import of spend and results per campaign per day.",
-   "Set up: a Meta app inside Happening's Business Manager, the ads_read permission, and a system user token (a key that doesn't belong to a person, so it doesn't break when someone leaves).",
-   "For your own ad account Meta says basic (\"Standard\") access is enough. No advanced review.",
-  ],
-  unk:[
-   ["design","Meta's docs say a system user token needs the app to pass App Review. Check whether that applies to an app that only reads its own account.","Us (test it)"],
-   ["design","Who owns the Business Manager, and is the Meta Pixel installed on the webshop?","Felix"],
-  ],
-  find:"Create the app in a test Business Manager and see what Meta asks for.",effort:"Small, plus possible review wait"},
+ {id:"meta",area:"mkt",logo:"meta",title:"Meta Ads",status:"warn",what:"Read numbers only",
+  plan:["Nightly spend / results","App + ads_read + system user token"],
+  unk:[["design","App Review needed?","Us (test)"],["design","Who owns Business Manager? Pixel?","Felix"]],effort:"S"},
 
- {id:"platform",area:"ink",icon:"database",title:"Database, login and hosting",status:"ok",
-  what:"Where Ops itself runs.",
-  plan:[
-   "Its own Supabase project: Postgres database, staff logins, file storage (photos, PDFs), and scheduled jobs for the nightly syncs. Same tools the webshop already uses.",
-   "Logins per person with roles: admin, project manager, driver. A driver only sees their own jobs.",
-   "Hosted in the EU, because it holds customers' names, addresses and phone numbers (GDPR).",
-   "The web app is hosted separately (Vercel or Cloudflare), so it can be swapped without touching the data.",
-  ],
-  unk:[
-   ["design","Separate project or inside the webshop's? Follows from the webshop decision (option B means shared).","Follows from webshop"],
-   ["detail","Running cost is roughly Supabase Pro (about 25 USD/month) plus hosting. Fine with Felix?","Felix"],
-  ],
-  find:"Nothing to find out yet. Decided once the webshop question is answered.",effort:"Small"},
+ {id:"platform",area:"ink",icon:"database",title:"Database & login",status:"ok",what:"Own Supabase project, EU",
+  plan:["Postgres, auth, storage, cron","Roles: admin · PM · driver","Web app on Vercel / Cloudflare"],
+  unk:[["design","Own project or the webshop's?","Follows webshop"],["detail","~25 USD/mo OK?","Felix"]],effort:"S"},
 
- {id:"claude",area:"ink",icon:"sparkles",title:"Claude on top",status:"later",
-  what:"Comes after the system works. Claude uses the same data and actions as the app, so there's nothing special to build underneath for it now.",
-  plan:[
-   "Draft orders and quotes from emails, for a person to confirm.",
-   "Morning summary: what goes out today, what's overdue, what's missing.",
-   "Explain the ad numbers in plain words: what worked this month.",
-  ],
-  unk:[],
-  find:"No questions yet.",effort:"Later"},
+ {id:"claude",area:"ink",icon:"sparkles",title:"Claude",status:"later",what:"After the system works",
+  plan:["Orders from email","Morning summary","Ad numbers in plain words"],unk:[],effort:"Later"},
 ];
 
 /* ---------- big picture ---------- */
 const BIG={
  zones:[
   {cls:"core",x:290,y:40,w:600,h:470,label:"Happening Ops",lx:306,ly:52},
-  {cls:"ai",x:310,y:76,w:560,h:40,html:'<i data-lucide="sparkles"></i>Claude on top, later: drafts orders from email, daily summaries',go:"claude"},
+  {cls:"ai",x:310,y:76,w:560,h:40,html:'<i data-lucide="sparkles"></i>Claude, later',go:"claude"},
  ],
  labels:[[20,40,"Where work comes in"],[950,40,"Outside systems"],[310,560,"Who uses it"]],
  nodes:[
-  {id:"n-web",go:"webshop",x:20,y:80,w:220,h:64,logo:"supabase",c:"c-white",t:"Webshop",s:"happening-utleie.com · Supabase",st:"block"},
-  {id:"n-mail",go:"intake",x:20,y:180,w:220,h:64,icon:"mail",c:"c-orders",t:"Email, phone, form",s:"typed in by a project manager",st:"warn"},
-  {id:"n-b2b",go:"orders",x:20,y:280,w:220,h:64,icon:"handshake",c:"c-orders",t:"B2B agreements",s:"Standard / Premium, framework deals",st:"warn"},
-  {id:"n-pay",go:"payments",x:20,y:400,w:220,h:64,icon:"credit-card",c:"c-money",t:"Card / Vipps",s:"stays in the webshop for now",st:"warn"},
+  {id:"n-web",go:"webshop",x:20,y:80,w:220,h:64,logo:"supabase",c:"c-white",t:"Webshop",s:"Supabase",st:"block"},
+  {id:"n-mail",go:"intake",x:20,y:180,w:220,h:64,icon:"mail",c:"c-orders",t:"Email, phone, form",s:"typed in",st:"warn"},
+  {id:"n-b2b",go:"orders",x:20,y:280,w:220,h:64,icon:"handshake",c:"c-orders",t:"B2B agreements",s:"tiers, deals",st:"warn"},
+  {id:"n-pay",go:"payments",x:20,y:400,w:220,h:64,icon:"credit-card",c:"c-money",t:"Card / Vipps",s:"in webshop",st:"warn"},
 
-  {id:"n-ord",go:"orders",x:310,y:140,w:178,h:72,icon:"clipboard-list",c:"c-orders",t:"Orders & quotes",s:"one record, clear steps",st:"warn"},
+  {id:"n-ord",go:"orders",x:310,y:140,w:178,h:72,icon:"clipboard-list",c:"c-orders",t:"Orders & quotes",s:"one record",st:"warn"},
   {id:"n-gear",go:"gear",x:501,y:140,w:178,h:72,icon:"package",c:"c-gear",t:"Gear & availability",s:"no double-booking",st:"warn"},
-  {id:"n-del",go:"deliveries",x:692,y:140,w:178,h:72,icon:"truck",c:"c-delivery",t:"Deliveries & crew",s:"jobs, day board, driver view",st:"warn"},
+  {id:"n-del",go:"deliveries",x:692,y:140,w:178,h:72,icon:"truck",c:"c-delivery",t:"Deliveries & crew",s:"jobs, day board",st:"warn"},
   {id:"n-rep",go:"google",x:310,y:250,w:178,h:72,icon:"chart-column",c:"c-mkt",t:"Reports",s:"revenue vs ad spend",st:"warn"},
-  {id:"n-sync",go:"platform",x:501,y:250,w:178,h:72,icon:"refresh-cw",c:"c-ink",t:"Scheduled syncs",s:"nightly imports, payment checks",st:"ok"},
-  {id:"n-inv",go:"tripletex",x:692,y:250,w:178,h:72,icon:"receipt",c:"c-money",t:"Invoicing",s:"hands off to Tripletex",st:"ok"},
-  {id:"n-db",go:"platform",x:330,y:380,w:520,h:70,icon:"database",c:"c-ink",cls:"db",t:"One database (own Supabase project, EU)",s:"customers · orders · gear · reservations · jobs · invoices · ad spend · logins",st:"ok"},
+  {id:"n-sync",go:"platform",x:501,y:250,w:178,h:72,icon:"refresh-cw",c:"c-ink",t:"Scheduled syncs",s:"nightly",st:"ok"},
+  {id:"n-inv",go:"tripletex",x:692,y:250,w:178,h:72,icon:"receipt",c:"c-money",t:"Invoicing",s:"via Tripletex",st:"ok"},
+  {id:"n-db",go:"platform",x:330,y:380,w:520,h:70,icon:"database",c:"c-ink",cls:"db",t:"Database · Supabase, EU",s:"all data, one place",st:"ok"},
 
-  {id:"n-map",go:"deliveries",x:950,y:146,w:210,h:60,icon:"map-pin",c:"c-delivery",t:"Kartverket + maps",s:"addresses, map links",st:"ok"},
-  {id:"n-tt",go:"tripletex",x:950,y:254,w:210,h:64,logo:"tripletex",c:"c-white",t:"Tripletex",s:"accounting, sends invoices",st:"ok"},
-  {id:"n-ga",go:"google",x:950,y:356,w:210,h:58,logo:"google",c:"c-white",t:"Google Ads",s:"read numbers only",st:"warn"},
-  {id:"n-meta",go:"meta",x:950,y:436,w:210,h:58,logo:"meta",c:"c-white",t:"Meta Ads",s:"read numbers only",st:"warn"},
+  {id:"n-map",go:"deliveries",x:950,y:146,w:210,h:60,icon:"map-pin",c:"c-delivery",t:"Kartverket + maps",s:"addresses",st:"ok"},
+  {id:"n-tt",go:"tripletex",x:950,y:254,w:210,h:64,logo:"tripletex",c:"c-white",t:"Tripletex",s:"accounting",st:"ok"},
+  {id:"n-ga",go:"google",x:950,y:356,w:210,h:58,logo:"google",c:"c-white",t:"Google Ads",s:"read only",st:"warn"},
+  {id:"n-meta",go:"meta",x:950,y:436,w:210,h:58,logo:"meta",c:"c-white",t:"Meta Ads",s:"read only",st:"warn"},
 
-  {id:"p-felix",go:"platform",x:310,y:590,w:178,h:60,icon:"laptop",c:"c-ink",cls:"person",t:"Felix & project managers",s:"desktop, everything"},
-  {id:"p-drv",go:"deliveries",x:501,y:590,w:178,h:60,icon:"smartphone",c:"c-ink",cls:"person",t:"Drivers & crew",s:"phone, their own jobs"},
-  {id:"p-cust",go:"orders",x:692,y:590,w:178,h:60,icon:"user",c:"c-ink",cls:"person",t:"Customers",s:"quote links, confirmations"},
+  {id:"p-felix",go:"platform",x:310,y:590,w:178,h:60,icon:"laptop",c:"c-ink",cls:"person",t:"Felix & PMs",s:"desktop"},
+  {id:"p-drv",go:"deliveries",x:501,y:590,w:178,h:60,icon:"smartphone",c:"c-ink",cls:"person",t:"Drivers & crew",s:"phone"},
+  {id:"p-cust",go:"orders",x:692,y:590,w:178,h:60,icon:"user",c:"c-ink",cls:"person",t:"Customers",s:"links, email"},
  ],
  edges:[
-  ["n-web","n-ord",{dash:1,label:"copy orders in?",q:1,col:"orders"}],
+  ["n-web","n-ord",{dash:1,label:"how?",q:1,col:"orders"}],
   ["n-mail","n-ord",{col:"orders"}],
   ["n-b2b","n-ord",{col:"orders"}],
   ["n-pay","n-db",{dash:1,label:"paid or not",q:1,col:"money"}],
   ["n-ord","n-gear",{col:"gear",label:"reserves"}],
   ["n-gear","n-del",{col:"delivery",label:"plans jobs"}],
   ["n-del","n-map",{col:"delivery",label:"addresses",both:1}],
-  ["n-del","n-inv",{col:"money",label:"returned → invoice"}],
-  ["n-inv","n-tt",{col:"money",label:"invoice out · paid back",both:1,dy:-48}],
+  ["n-del","n-inv",{col:"money",label:"returned"}],
+  ["n-inv","n-tt",{col:"money",label:"invoice · paid",both:1,dy:-48}],
   ["n-ga","n-db",{col:"mkt",dash:1,label:"spend, nightly",dx:22}],
   ["n-meta","n-db",{col:"mkt",dash:1,label:"spend, nightly",dx:22}],
   ["n-sync","n-db",{col:"ink",both:1}],
@@ -437,18 +328,18 @@ const BIG={
 /* ---------- data model ---------- */
 const DATA={
  nodes:[
-  {id:"d-cust",go:"orders",x:30,y:40,w:200,h:62,icon:"user",c:"c-orders",t:"Customer",s:"person or company · B2B tier · Tripletex no."},
-  {id:"d-ord",go:"orders",x:300,y:40,w:200,h:62,icon:"clipboard-list",c:"c-orders",t:"Order",s:"step · source · dates · delivery choice"},
-  {id:"d-line",go:"orders",x:570,y:40,w:200,h:62,icon:"list",c:"c-orders",t:"Order line",s:"product or package · qty · price"},
-  {id:"d-prod",go:"gear",x:840,y:40,w:200,h:62,icon:"package",c:"c-gear",t:"Product",s:"catalogue item · stock count · price/day"},
-  {id:"d-pkg",go:"gear",x:840,y:160,w:200,h:62,icon:"boxes",c:"c-gear",t:"Package",s:"bundle of products"},
-  {id:"d-unit",go:"gear",x:840,y:280,w:200,h:62,icon:"barcode",c:"c-gear",cls:"person",t:"Unit (if tracked)",s:"serial · condition · service"},
-  {id:"d-res",go:"gear",x:570,y:160,w:200,h:62,icon:"calendar-range",c:"c-gear",t:"Reservation",s:"qty or unit · from–to + buffer"},
-  {id:"d-job",go:"deliveries",x:300,y:160,w:200,h:62,icon:"truck",c:"c-delivery",t:"Job",s:"deliver / rig / pick up · address · time"},
-  {id:"d-crew",go:"deliveries",x:300,y:280,w:200,h:62,icon:"users",c:"c-delivery",cls:"person",t:"Vehicle & crew",s:"who and what does the job"},
-  {id:"d-inv",go:"tripletex",x:30,y:160,w:200,h:62,icon:"receipt",c:"c-money",t:"Invoice",s:"mirror of Tripletex · paid status"},
-  {id:"d-ads",go:"google",x:30,y:300,w:200,h:62,icon:"chart-column",c:"c-mkt",cls:"person",t:"Ad spend per day",s:"Google / Meta · tied to orders by click ID"},
-  {id:"d-ret",go:"deliveries",x:570,y:280,w:200,h:62,icon:"clipboard-check",c:"c-delivery",t:"Return check",s:"missing · damaged · photo"},
+  {id:"d-cust",go:"orders",x:30,y:40,w:200,h:62,icon:"user",c:"c-orders",t:"Customer",s:"B2B tier"},
+  {id:"d-ord",go:"orders",x:300,y:40,w:200,h:62,icon:"clipboard-list",c:"c-orders",t:"Order",s:"status, dates"},
+  {id:"d-line",go:"orders",x:570,y:40,w:200,h:62,icon:"list",c:"c-orders",t:"Order line",s:"qty, price"},
+  {id:"d-prod",go:"gear",x:840,y:40,w:200,h:62,icon:"package",c:"c-gear",t:"Product",s:"stock, price/day"},
+  {id:"d-pkg",go:"gear",x:840,y:160,w:200,h:62,icon:"boxes",c:"c-gear",t:"Package",s:"bundle"},
+  {id:"d-unit",go:"gear",x:840,y:280,w:200,h:62,icon:"barcode",c:"c-gear",cls:"person",t:"Unit (if tracked)",s:"serial, condition"},
+  {id:"d-res",go:"gear",x:570,y:160,w:200,h:62,icon:"calendar-range",c:"c-gear",t:"Reservation",s:"dates + buffer"},
+  {id:"d-job",go:"deliveries",x:300,y:160,w:200,h:62,icon:"truck",c:"c-delivery",t:"Job",s:"address, time"},
+  {id:"d-crew",go:"deliveries",x:300,y:280,w:200,h:62,icon:"users",c:"c-delivery",cls:"person",t:"Vehicle & crew",s:"who, which van"},
+  {id:"d-inv",go:"tripletex",x:30,y:160,w:200,h:62,icon:"receipt",c:"c-money",t:"Invoice",s:"paid?"},
+  {id:"d-ads",go:"google",x:30,y:300,w:200,h:62,icon:"chart-column",c:"c-mkt",cls:"person",t:"Ad spend per day",s:"Google, Meta"},
+  {id:"d-ret",go:"deliveries",x:570,y:280,w:200,h:62,icon:"clipboard-check",c:"c-delivery",t:"Return check",s:"missing, damaged"},
  ],
  edges:[
   ["d-cust","d-ord",{label:"has many"}],["d-ord","d-line",{label:"has many"}],["d-line","d-prod",{label:"of"}],
@@ -488,14 +379,14 @@ function drawDia(el,D){
 
 /* ---------- order flow ---------- */
 const FLOW=[
- {area:"orders",icon:"inbox",t:"Request comes in",p:"Webshop checkout, a call or an email. Becomes one order, status \"request\".",where:["supabase","Webshop → Ops"],q:["webshop","Webshop access"]},
- {area:"orders",icon:"file-text",t:"Quote and confirm",p:"Price-on-request items get a quote. The customer accepts a link.",where:[null,"Ops"],q:["orders","Signature or click?"]},
- {area:"gear",icon:"calendar-check",t:"Gear reserved",p:"Every line holds stock for its dates plus buffer. The database refuses double-bookings.",where:[null,"Ops"],q:["gear","Count or serial?"]},
- {area:"delivery",icon:"route",t:"Job planned",p:"Delivery, self pickup, or a Klikk & hent slot. Address checked against Kartverket.",where:[null,"Ops + maps"],q:["deliveries","Do drivers need an app?"]},
- {area:"delivery",icon:"truck",t:"Out and back",p:"Driver loads from the checklist. On return: missing or damaged items, with a photo.",where:[null,"Ops (phone)"],q:["deliveries","Crew hours?"]},
- {area:"money",icon:"receipt",t:"Invoiced",p:"Ops sends customer, lines and invoice to Tripletex. Tripletex emails it or sends EHF.",where:["tripletex","Ops → Tripletex"],q:["tripletex","API in their plan?"]},
- {area:"money",icon:"badge-check",t:"Paid",p:"Ops reads payment status back from Tripletex and closes the order.",where:["tripletex","Tripletex → Ops"],q:["tripletex","Card payments booked how?"]},
- {area:"mkt",icon:"chart-column",t:"Counted in reports",p:"Revenue joins nightly ad spend, matched by the click ID saved on the order.",where:["google","Google / Meta → Ops"],q:["google","Click ID passed on?"]},
+ {area:"orders",icon:"inbox",t:"Request",p:"Webshop, phone, email",where:["supabase","Webshop → Ops"],q:["webshop","Webshop access?"]},
+ {area:"orders",icon:"file-text",t:"Quote",p:"Customer accepts link",where:[null,"Ops"],q:["orders","Deposit?"]},
+ {area:"gear",icon:"calendar-check",t:"Reserve",p:"Dates + buffer",where:[null,"Ops"],q:["gear","Count or serial?"]},
+ {area:"delivery",icon:"route",t:"Plan job",p:"Deliver, pickup, Klikk & hent",where:[null,"Ops"],q:["deliveries","Driver app?"]},
+ {area:"delivery",icon:"truck",t:"Out & back",p:"Checklist, return check",where:[null,"Ops (phone)"],q:["deliveries","Crew hours?"]},
+ {area:"money",icon:"receipt",t:"Invoice",p:"Sent by Tripletex",where:["tripletex","Ops → Tripletex"],q:["tripletex","API in plan?"]},
+ {area:"money",icon:"badge-check",t:"Paid",p:"Status pulled back",where:["tripletex","Tripletex → Ops"],q:["tripletex","Card payments?"]},
+ {area:"mkt",icon:"chart-column",t:"Report",p:"Revenue vs ad spend",where:["google","Ads → Ops"],q:["google","Click ID?"]},
 ];
 document.getElementById("flow").innerHTML=FLOW.map((s,i)=>`<div class="step"><div class="bar" style="background:${COL[s.area]}"></div>
   <div class="num">${String(i+1).padStart(2,"0")}</div><h3 style="color:${COL[s.area]}"><i data-lucide="${s.icon}"></i><span style="color:var(--ink)">${s.t}</span></h3>
@@ -504,22 +395,21 @@ document.getElementById("flow").innerHTML=FLOW.map((s,i)=>`<div class="step"><di
 
 /* ---------- plan cards ---------- */
 const AREA_NAME={orders:"Orders",gear:"Gear",delivery:"Deliveries",money:"Money",mkt:"Marketing",ink:"Platform"};
-const LV={block:["l-block","Blocker"],design:["l-design","Shapes design"],detail:["l-detail","Detail"]};
+const LV={block:["l-block","Blocker"],design:["l-design","Design"],detail:["l-detail","Detail"]};
 function li(x){
   if(typeof x==="string")return `<li>${x}</li>`;
-  return `<li class="nob" style="padding-left:0">`+x.opts.map(([n,t,r])=>`<div class="opt"><div><b>${n}</b>${r?'<span class="rec">START HERE</span>':""}</div><div class="note" style="color:var(--muted)">${t}</div></div>`).join("")+`</li>`;
+  return `<li class="nob" style="padding-left:0">`+x.opts.map(([n,t,r])=>`<div class="opt"><div><b>${n}</b>${r?'<span class="rec">START</span>':""}<span style="color:var(--muted);font-size:12px"> · ${t}</span></div></div>`).join("")+`</li>`;
 }
 function renderPlans(filter){
   document.getElementById("planlist").innerHTML=PLANS.filter(p=>!filter||p.status===filter).map(p=>{
     const s=ST[p.status],c=p.area==="ink"?"c-ink":"c-"+p.area;
     return `<article class="card plan" id="${p.id}">
-    <div class="plan-h"><span class="ic ${c}">${icon(p)}</span><h3>${p.title}</h3><span class="pill ${s[1]}"><i></i>${s[2]}</span><div class="what">${p.what}</div></div>
+    <div class="plan-h"><span class="ic ${c}">${icon(p)}</span><h3>${p.title}</h3><span class="what">${p.what}</span><span class="effort" title="Effort">${p.effort}</span><span class="pill ${s[1]}"><i></i>${s[2]}</span></div>
     ${p.answer?`<div class="answer"><i data-lucide="circle-check"></i><div>${p.answer}</div></div>`:""}
     <div class="cols">
-      <div><h4><i data-lucide="list-checks"></i>What we plan to do</h4><ul class="do">${p.plan.map(li).join("")}</ul></div>
-      <div><h4><i data-lucide="circle-help"></i>What we don't know yet</h4>${p.unk.length?`<ul class="unk">${p.unk.map(([l,q,w])=>`<li><span class="lvl ${LV[l][0]}">${LV[l][1]}</span><span>${q}<span class="who">Ask: ${w}</span></span></li>`).join("")}</ul>`:`<div class="note" style="color:var(--muted);font-size:13px">Nothing open.</div>`}</div>
+      <div><h4><i data-lucide="list-checks"></i>Plan</h4><ul class="do">${p.plan.map(li).join("")}</ul></div>
+      <div><h4><i data-lucide="circle-help"></i>Unknown</h4>${p.unk.length?`<ul class="unk">${p.unk.map(([l,q,w])=>`<li><span class="lvl ${LV[l][0]}">${LV[l][1]}</span><span>${q}<span class="who">${w}</span></span></li>`).join("")}</ul>`:`<div style="color:var(--faint);font-size:13px">None</div>`}</div>
     </div>
-    <div class="meta"><span><i data-lucide="search"></i><b style="color:var(--ink);font-weight:600">Next:</b>&nbsp;${p.find}</span><span><i data-lucide="gauge"></i>Effort: ${p.effort}</span></div>
     </article>`}).join("");
   lucide.createIcons();
 }
