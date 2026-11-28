@@ -3,7 +3,16 @@
 <head>
 <meta charset="utf-8">
 <title>Happening Ops: how the system works</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Happening Ops">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<link rel="icon" type="image/png" href="../icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
 <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -24,14 +33,17 @@
   --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"Geist Mono",ui-monospace,Consolas,monospace;
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
+a,button,summary,[data-go],[data-note]{touch-action:manipulation}
+button,.tabs,.bnav,.filters,.node,.sitem,.lvl,.pill{-webkit-user-select:none;user-select:none}
 body{font-family:var(--sans);font-size:14px;line-height:1.55}
 a{color:inherit}
 .lucide{width:16px;height:16px;stroke-width:2;flex:none}
 .logo{width:18px;height:18px;flex:none;display:block}
 
-header.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.top{position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top,0px);background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .topin{max-width:1240px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
 .brand .logo{width:26px;height:26px}
@@ -199,9 +211,47 @@ td.area i.d{width:8px;height:8px;border-radius:3px;display:inline-block}
 
 @media (max-width:860px){.plans,.cols{grid-template-columns:1fr}}
 
+/* notes, sheet, toast, bottom nav */
+.notebar button.link{border:0;background:none;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:6px 4px}
+.reg tr.note textarea{font-size:16px;overflow:hidden}
+.nsave .lucide{width:15px;height:15px}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(15,23,41,.38);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet .panel{width:100%;max-width:520px;background:#fff;border-radius:16px 16px 0 0;padding:10px 20px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:10px;max-height:92vh;overflow:auto;animation:up .22s ease-out}
+@media (min-width:761px){.sheet{align-items:center}.sheet .panel{border-radius:16px}}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.sheet .grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 4px}
+.sheet h3{margin:0;font-size:18px;font-weight:620}
+.sheet p,.sheet ol,.sheet small{margin:0;color:var(--muted);font-size:14px}
+.sheet ol{padding-left:20px;display:grid;gap:6px}
+.sheet small{font-size:12px;color:var(--faint)}
+.sheet input{width:100%;font:inherit;font-size:16px;padding:12px 13px;border:1px solid var(--line);border-radius:10px;font-family:var(--mono)}
+.sheet input:focus{outline:2px solid var(--orders);outline-offset:-1px;border-color:transparent}
+.sheet .err{min-height:18px;font-size:13px;color:var(--crit)}
+.sheet .acts{display:flex;gap:8px}
+.sheet .acts button{flex:1;font:inherit;font-weight:600;font-size:15px;padding:12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.sheet .acts .primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sheet .acts button:disabled{opacity:.5}
+body.locked{overflow:hidden}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));background:var(--ink);color:#fff;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:500;z-index:60;box-shadow:0 8px 24px rgba(15,23,41,.25)}
+#toast[hidden]{display:none}
+.bnav{display:none}
+
 /* ---------- phone ---------- */
 @media (max-width:760px){
-  body{font-size:15px}
+  body{font-size:15px;padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+  .tabs{display:none!important}
+  .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px))}
+  .bnav a{display:grid;justify-items:center;gap:3px;padding:5px 0;font-size:11px;font-weight:500;color:var(--faint);text-decoration:none;border-radius:10px}
+  .bnav a .lucide{width:22px;height:22px}
+  .bnav a.on{color:var(--ink)}
+  .bnav a:active{background:var(--soft)}
+  body.kb .bnav{display:none}
+  body.kb{padding-bottom:0}
+  #toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+  .sitem:active,.reg tr.dec:active td,.fulltoggle:active,.nsave:active{background:var(--soft)}
+  .nsave{padding:9px 16px;font-size:14px}
+  .notebar button{min-height:38px}
   .topin{padding:8px 16px;gap:8px 10px}
   .brand b{font-size:14px}
   .brand .sub{display:none}
@@ -214,7 +264,7 @@ td.area i.d{width:8px;height:8px;border-radius:3px;display:inline-block}
   .hero h1{font-size:23px}
   .hero p{font-size:14px}
   .keys{gap:10px}
-  section,.plan{scroll-margin-top:100px}
+  section,.plan{scroll-margin-top:64px}
 
   /* diagrams: list on phone, full canvas behind a toggle */
   .stack{display:block}
@@ -299,7 +349,8 @@ td.area i.d{width:8px;height:8px;border-radius:3px;display:inline-block}
 <section id="register">
   <div class="sh"><span class="n">05</span><h2>Decisions</h2><p>Tap one to write your thoughts.</p></div>
   <div class="notebar"><i data-lucide="notebook-pen"></i><span id="notestat">No notes yet</span><span class="sp"></span>
-    <button type="button" id="notecopy" disabled><i data-lucide="copy"></i>Copy</button></div>
+    <button type="button" id="notecopy" disabled><i data-lucide="copy"></i>Copy</button>
+    <button type="button" id="ghconn" class="link">Connect GitHub</button></div>
   <h3 class="reg-h"><span class="lvl l-felix">Felix</span>For Felix <small>· major calls and how it feels to use</small></h3>
   <div class="card scroll"><table class="reg" id="reg-felix"><tbody></tbody></table></div>
   <h3 class="reg-h"><span class="lvl l-me">Me</span>My calls <small>· design, and facts to find out</small></h3>
@@ -319,6 +370,30 @@ td.area i.d{width:8px;height:8px;border-radius:3px;display:inline-block}
   </div>
 </section>
 </main>
+
+<nav class="bnav" aria-label="Sections">
+  <a href="#map"><i data-lucide="network"></i>Map</a>
+  <a href="#order"><i data-lucide="route"></i>Order</a>
+  <a href="#data"><i data-lucide="database"></i>Data</a>
+  <a href="#plans"><i data-lucide="list-checks"></i>Plan</a>
+  <a href="#register"><i data-lucide="notebook-pen"></i>Decide</a>
+</nav>
+
+<div class="sheet" id="ghsheet" hidden><form class="panel" autocomplete="off">
+  <div class="grab"></div>
+  <h3>Connect GitHub</h3>
+  <p>Notes are saved in the repo. Once per device, paste a GitHub token that can write to it.</p>
+  <ol>
+    <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com → new fine-grained token</a>. On a phone, long-press it and open in the browser, not the GitHub app.</li>
+    <li>Repository access: <b>only happening-planning</b>.</li>
+    <li>Permissions → Contents: <b>Read and write</b>. Generate and copy.</li>
+  </ol>
+  <input type="password" name="token" placeholder="github_pat_…" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" inputmode="text">
+  <div class="err" aria-live="polite"></div>
+  <div class="acts"><button type="button" data-close>Cancel</button><button type="submit" class="primary">Connect</button></div>
+  <small>Stored only in this browser. Anyone using this device's browser could use it.</small>
+</form></div>
+<div id="toast" hidden></div>
 
 <script>
 const LOGO={
@@ -350,7 +425,7 @@ const PLANS=[
   unk:[["felix","How is the B2B bonus paid out?"]],effort:"M"},
 
  {id:"gear",area:"gear",icon:"package",title:"Gear & availability",status:"warn",what:"No double-booking",
-  plan:["Stock count, serials only if needed","Packages = bundles","Dates + buffer, DB blocks overlaps","Drinks/snacks: sold"],
+  plan:["Serials: lights, speakers, pricey gear","Count: chairs, tables, bulk","Packages = bundles","Dates + buffer, DB blocks overlaps","Drinks/snacks: sold"],
   unk:[["me","Count or serials?"],["me","Buffer per item","ask Felix"]],effort:"M"},
 
  {id:"deliveries",area:"delivery",icon:"truck",title:"Deliveries & crew",status:"warn",what:"Deliver, rig, pick up",
@@ -541,19 +616,22 @@ const rows=PLANS.flatMap(p=>p.unk.map(([l,q,w])=>({l,q,w,p})));
   <td class="area"><a href="#${r.p.id}" data-go="${r.p.id}"><i class="d" style="background:${COL[r.p.area]}"></i>${r.p.title}</a></td><td style="color:var(--muted);white-space:nowrap">${r.w||""}</td></tr>`).join(""));
 
 /* ---------- notes on decisions ----------
-   Typed notes are kept in this browser (localStorage). "Save to GitHub" opens GitHub's
-   new-file page with every note filled in as docs/notes/<date-time>.md; committing it
-   publishes them, and the page then loads the newest file on any device. */
-const REPO="AlbertLEngedal/happening-planning",LS="hp-notes";
-const local=JSON.parse(localStorage.getItem(LS)||"{}");   // key -> {t, ts}
-let saved={};                                               // key -> text, from the newest committed file
+   Typing keeps a draft in this browser. Save writes docs/notes/notes.md in the repo through
+   the GitHub API, using a token pasted once per device (fine-grained, this repo only,
+   Contents: read and write). The page reads that file on load, so notes show on every device. */
+const REPO="AlbertLEngedal/happening-planning",FILE="docs/notes/notes.md",LS="hp-notes",TK="hp-gh-token";
+const local=JSON.parse(localStorage.getItem(LS)||"{}");   // key -> {t, ts}: drafts on this device
+let saved={},sha=null;                                      // key -> text in the repo file
 const keyOf=r=>`${r.p.id}|${r.q}`;
 const noteText=k=>(local[k]?local[k].t:saved[k])||"";
+const isDraft=k=>!!local[k]&&(local[k].t||"").trim()!==(saved[k]||"").trim();
+const persist=()=>localStorage.setItem(LS,JSON.stringify(local));
 function markNotes(){
   document.querySelectorAll("[data-note]").forEach(e=>e.classList.toggle("has",!!noteText(e.dataset.note).trim()));
-  const all=rows.filter(r=>noteText(keyOf(r)).trim()),unsaved=rows.filter(r=>(local[keyOf(r)]?.t||"")!==(saved[keyOf(r)]||"")&&local[keyOf(r)]);
-  document.getElementById("notestat").innerHTML=all.length?`<b>${all.length}</b> note${all.length>1?"s":""}${unsaved.length?` · ${unsaved.length} only on this device`:" · saved"}`:"No notes yet";
+  const all=rows.filter(r=>noteText(keyOf(r)).trim()),drafts=rows.filter(r=>isDraft(keyOf(r)));
+  document.getElementById("notestat").innerHTML=all.length?`<b>${all.length}</b> note${all.length>1?"s":""}${drafts.length?` · ${drafts.length} not saved`:""}`:"No notes yet";
   document.getElementById("notecopy").disabled=!all.length;
+  document.getElementById("ghconn").textContent=localStorage.getItem(TK)?"Disconnect GitHub":"Connect GitHub";
 }
 function toMd(text=noteText){
   const all=rows.filter(r=>text(keyOf(r)).trim());
@@ -567,19 +645,74 @@ function fromMd(md){
   md.split(/^#{2,3} .*$/m).forEach(b=>{const m=b.match(/<!-- key: (.*?) -->\n([\s\S]*)/);if(m)out[m[1]]=m[2].trim()});
   return out;
 }
+const b64e=str=>{const b=new TextEncoder().encode(str);let x="";for(let i=0;i<b.length;i++)x+=String.fromCharCode(b[i]);return btoa(x)};
+const b64d=str=>new TextDecoder().decode(Uint8Array.from(atob(str.replace(/\s/g,"")),c=>c.charCodeAt(0)));
+function gh(path,opt={}){
+  const t=localStorage.getItem(TK),h={Accept:"application/vnd.github+json"};if(t)h.Authorization="Bearer "+t;
+  return fetch(`https://api.github.com/repos/${REPO}${path}`,{...opt,cache:"no-store",headers:{...h,...(opt.headers||{})}});
+}
+async function loadSaved(){
+  const r=await gh(`/contents/${FILE}?ref=main`);
+  if(r.status===404){saved={};sha=null;return}
+  if(!r.ok)throw new Error("GitHub said "+r.status);
+  const j=await r.json();sha=j.sha;saved=fromMd(b64d(j.content));
+  Object.keys(local).forEach(k=>{if(!isDraft(k))delete local[k]});persist();
+}
+async function saveNote(k,t){
+  await loadSaved();                       // newest file, so other notes are kept
+  const next={...saved,[k]:t.trim()};
+  const r=await gh(`/contents/${FILE}`,{method:"PUT",body:JSON.stringify({message:"Note: "+k.split("|")[1],content:b64e(toMd(x=>next[x]||"")),branch:"main",...(sha?{sha}:{})})});
+  if(r.status===401)throw new Error("Token not accepted. Connect again.");
+  if(r.status===403||r.status===404)throw new Error("Token can't write to this repo.");
+  if(!r.ok)throw new Error("GitHub said "+r.status);
+  sha=(await r.json()).content.sha;saved=next;delete local[k];persist();markNotes();
+}
+
+/* bottom sheet: connect GitHub once per device */
+const sheet=document.getElementById("ghsheet");
+let afterConnect=null;
+function openSheet(then){afterConnect=then||null;sheet.hidden=false;document.body.classList.add("locked");setTimeout(()=>sheet.querySelector("input").focus(),250)}
+function closeSheet(){sheet.hidden=true;document.body.classList.remove("locked");sheet.querySelector(".err").textContent="";afterConnect=null}
+sheet.addEventListener("click",e=>{if(e.target===sheet||e.target.closest("[data-close]"))closeSheet()});
+sheet.querySelector("form").addEventListener("submit",async e=>{
+  e.preventDefault();const inp=sheet.querySelector("input"),err=sheet.querySelector(".err"),btn=sheet.querySelector("button[type=submit]");
+  const t=inp.value.trim();if(!t)return;btn.disabled=true;err.textContent="Checking…";
+  try{
+    const r=await fetch(`https://api.github.com/repos/${REPO}`,{headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+t},cache:"no-store"});
+    if(!r.ok)throw new Error(r.status===401?"That token wasn't accepted.":"GitHub said "+r.status);
+    if(!(await r.json()).permissions?.push)throw new Error("That token can't write to this repo.");
+    localStorage.setItem(TK,t);inp.value="";inp.blur();const then=afterConnect;closeSheet();markNotes();toast("GitHub connected");if(then)then();
+  }catch(x){err.textContent=x.message}finally{btn.disabled=false}
+});
+document.getElementById("ghconn").addEventListener("click",()=>{
+  if(localStorage.getItem(TK)){if(confirm("Disconnect GitHub on this device?")){localStorage.removeItem(TK);markNotes()}}else openSheet();
+});
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,2200)}
+
+function grow(ta){ta.style.height="auto";ta.style.height=Math.max(96,ta.scrollHeight+2)+"px"}
 function openNote(tr){
   const next=tr.nextElementSibling;
   if(next&&next.classList.contains("note")){next.remove();return}
   const k=tr.dataset.note,n=document.createElement("tr");n.className="note";
-  n.innerHTML=`<td colspan="3"><textarea placeholder="Your thoughts…"></textarea><div class="nm"><span class="ns"></span><button type="button" class="nsave"><i data-lucide="github"></i>Save</button></div></td>`;
-  tr.after(n);const ta=n.querySelector("textarea");ta.value=noteText(k);ta.focus();
-  const ns=n.querySelector(".ns"),sb=n.querySelector(".nsave");lucide.createIcons();
-  const state=()=>{const draft=ta.value.trim()!==(saved[k]||"").trim();
-    ns.textContent=draft?(sent[k]===ta.value?"Press Commit on GitHub, then reload":"Draft · on this device only"):(saved[k]?"Saved":"");sb.disabled=!draft};
+  n.innerHTML=`<td colspan="3"><textarea rows="3" placeholder="Your thoughts…" autocapitalize="sentences" autocorrect="on" spellcheck="true" autocomplete="off" enterkeyhint="enter"></textarea>
+    <div class="nm"><span class="ns"></span><button type="button" class="nsave"><i data-lucide="check"></i><span>Save</span></button></div></td>`;
+  tr.after(n);lucide.createIcons();
+  const ta=n.querySelector("textarea"),ns=n.querySelector(".ns"),sb=n.querySelector(".nsave");
+  ta.value=noteText(k);grow(ta);
+  const state=(msg)=>{ns.textContent=msg||(isDraft(k)?"Draft · on this device":saved[k]?"Saved":"");sb.disabled=!isDraft(k)};
   state();
-  ta.addEventListener("input",()=>{local[k]={t:ta.value,ts:Date.now()};localStorage.setItem(LS,JSON.stringify(local));markNotes();state()});
-  sb.addEventListener("click",()=>{saveNote(k,ta.value);sent[k]=ta.value;state()});
-  ta.addEventListener("keydown",e=>{if(e.key==="Escape"){n.remove();tr.focus?.()}});
+  ta.addEventListener("input",()=>{local[k]={t:ta.value,ts:Date.now()};persist();grow(ta);markNotes();state()});
+  ta.addEventListener("focus",()=>setTimeout(()=>n.scrollIntoView({behavior:"smooth",block:"center"}),300));
+  ta.addEventListener("keydown",e=>{
+    if(e.key==="Escape"){n.remove();return}
+    if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){e.preventDefault();sb.click()}
+  });
+  const doSave=async()=>{
+    sb.disabled=true;state("Saving…");
+    try{await saveNote(k,ta.value);state();toast("Saved")}catch(x){state(x.message);sb.disabled=false;if(/Connect again/.test(x.message)){localStorage.removeItem(TK);markNotes()}}
+  };
+  sb.addEventListener("click",()=>{if(!localStorage.getItem(TK)){ta.blur();openSheet(doSave)}else doSave()});
+  if(matchMedia("(hover:hover)").matches)ta.focus();   // on phones, wait for a tap so the keyboard doesn't jump up
 }
 document.querySelectorAll(".reg").forEach(t=>t.addEventListener("click",e=>{
   if(e.target.closest("a"))return;const tr=e.target.closest("tr.dec");if(tr)openNote(tr);
@@ -587,27 +720,21 @@ document.querySelectorAll(".reg").forEach(t=>t.addEventListener("click",e=>{
 document.getElementById("planlist").addEventListener("click",e=>{
   const li=e.target.closest("li[data-note]");if(!li)return;
   const tr=[...document.querySelectorAll("tr.dec")].find(t=>t.dataset.note===li.dataset.note);if(!tr)return;
-  tr.scrollIntoView({behavior:"smooth",block:"center"});
   if(!(tr.nextElementSibling&&tr.nextElementSibling.classList.contains("note")))openNote(tr);
+  tr.scrollIntoView({behavior:"smooth",block:"center"});
 });
 document.getElementById("notecopy").addEventListener("click",async e=>{
-  await navigator.clipboard.writeText(toMd());const b=e.currentTarget,h=b.innerHTML;b.textContent="Copied";setTimeout(()=>{b.innerHTML=h;lucide.createIcons()},1400);
+  await navigator.clipboard.writeText(toMd());toast("Notes copied");
 });
-const sent={};
-function saveNote(k,t){
-  const d=new Date(),z=n=>String(n).padStart(2,"0");
-  const name=`docs/notes/${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.md`;
-  const md=toMd(x=>x===k?t:(saved[x]||""));
-  window.open(`https://github.com/${REPO}/new/main?filename=${encodeURIComponent(name)}&value=${encodeURIComponent(md)}&message=${encodeURIComponent("Note: "+k.split("|")[1])}`,"_blank");
-}
-// load the newest committed notes file
-fetch(`https://api.github.com/repos/${REPO}/contents/docs/notes`).then(r=>r.ok?r.json():[]).then(list=>{
-  const f=list.filter(x=>/^\d{4}-\d\d-\d\d-\d{4,6}\.md$/.test(x.name)).sort((a,b)=>a.name<b.name?1:-1)[0];
-  return f?fetch(f.download_url).then(r=>r.text()).then(md=>{saved=fromMd(md);
-    // drop local copies that now match what is committed
-    Object.keys(local).forEach(k=>{if((local[k].t||"").trim()===(saved[k]||"").trim())delete local[k]});
-    localStorage.setItem(LS,JSON.stringify(local));}):null;
-}).catch(()=>{}).finally(markNotes);
+loadSaved().catch(()=>{}).finally(markNotes);
+
+/* ---------- phone: bottom tab bar, keyboard, no pinch zoom ---------- */
+const bn=document.querySelector(".bnav");
+const secs=[...bn.querySelectorAll("a")].map(a=>document.querySelector(a.getAttribute("href")));
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)bn.querySelectorAll("a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id))}),{rootMargin:"-45% 0px -50% 0px"});
+secs.forEach(x=>io.observe(x));
+if(window.visualViewport){const kb=()=>document.body.classList.toggle("kb",visualViewport.height<innerHeight*0.78);visualViewport.addEventListener("resize",kb)}
+document.addEventListener("gesturestart",e=>e.preventDefault());   // iOS ignores user-scalable=no
 
 /* ---------- wiring ---------- */
 document.querySelectorAll("[data-logo]").forEach(s=>s.innerHTML=LOGO[s.dataset.logo]);
