@@ -26,3 +26,10 @@ Felix has
 <!-- key: google|Click ID reaches the order? -->
 
 We can test
+
+### Meta Ads · App Review needed?
+<!-- key: meta|App Review needed? -->
+
+I guess this is only for alanytics, so not crutial at the very start, but something we should have a look at. 
+
+What «app» would meta review? Or internal tool? What do they review? System? Gui?
