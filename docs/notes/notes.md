@@ -33,3 +33,8 @@ We can test
 I guess this is only for alanytics, so not crutial at the very start, but something we should have a look at. 
 
 What «app» would meta review? Or internal tool? What do they review? System? Gui?
+
+### Meta Ads · Who owns Business Manager?
+<!-- key: meta|Who owns Business Manager? -->
+
+Felix owns everything
