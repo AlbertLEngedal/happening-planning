@@ -1,0 +1,41 @@
+# Status and handoff
+
+Last updated 2026-11-28. Read this first when picking the work up on a new machine or in a new session.
+
+## Where we are
+Stage 1 (discovery and rough plan) from [stages.md](stages.md). Done so far:
+- Repo set up: context, stages, principles, open questions.
+- First mockup: [mockups/overview.html](../mockups/overview.html), live at https://albertlengedal.github.io/happening-planning/
+  - **Overview view:** app shell with sidebar, "Needs you today" action cards, KPIs with sparklines, deliveries by day (click a day), order pipeline, revenue chart, gear booked per category, upcoming orders, ads (Google/Meta), money owed.
+  - **System map view** (sidebar → System map, or `#system`): sources → Happening Ops modules → Tripletex / Google Ads / Meta Ads / maps, a "one order start to finish" strip, and the 3 big open questions.
+- Not yet shown to Felix.
+
+## Next steps
+1. Share the live link with Felix. Go through [open-questions.md](open-questions.md) with him, starting with who owns the webshop's Supabase project.
+2. Get Happening's logo and brand colours. Swap them into the mockup (the current "h" mark is a placeholder; the Tripletex logo is a placeholder too).
+3. Mock up the next screen in detail. Candidates: Orders, Gear & calendar, Deliveries, Invoices, Marketing. Let Felix's answers pick the order.
+4. Start stage 2: data model (customer, order, line item, product/unit, booking period, delivery job, invoice, campaign) and integration boundaries. Write decisions in `decisions/`.
+
+## How mockups are made
+- Single self-contained HTML files in `mockups/`. Every push to `main` redeploys GitHub Pages (`index.html` at repo root redirects to the overview).
+- The look copies shadcn/ui (Geist font, neutral cards, 8–12px radii) so screens map to real shadcn components later. Icons: Lucide (shadcn's icon set), loaded from unpkg.
+- Light mode only for now.
+- **Quality bar:** the user wants polished, intuitive, app-like mockups from the first iteration: real icons, integration logos, colour with meaning, action-first layout. A plain cards-and-charts dashboard was rejected.
+- **The repo is public**, so example data must use invented company and person names. Never real local businesses next to fake invoices or debts.
+
+## Colour key (used everywhere: nav, badges, charts, system map)
+| Area | Colour | Hex |
+|---|---|---|
+| Orders | blue | `#2f6fdf` |
+| Gear / availability | violet | `#7b4fd8` |
+| Deliveries | orange | `#e46f17` |
+| Money / invoicing | teal | `#0e9484` |
+| Marketing / reports | magenta | `#cf3d8a` |
+| Overdue only | red | `#d33a3a` |
+
+Each colour has a soft tint for backgrounds (see the `:root` block in the mockup). See [decisions/0001-domain-colours.md](decisions/0001-domain-colours.md).
+
+## Environment notes
+- The git identity for this repo was set locally (`git config user.name/user.email`). Set it again on a new machine if commits fail with "Author identity unknown".
+- `gh` CLI is used for GitHub (Pages was enabled with `gh api`).
+- Node was not installed on the first machine, so JS in mockups was not syntax-checked locally.
