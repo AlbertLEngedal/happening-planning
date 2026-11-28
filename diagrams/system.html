@@ -133,6 +133,24 @@ section>.sh p{margin:0;color:var(--muted);flex-basis:100%;max-width:800px}
 .opt div{font-size:12.5px}
 .opt .rec{color:var(--ok);font-weight:600;font-size:11px;margin-left:6px}
 .unk li{padding-left:0;display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:start}
+.unk li[data-note]{cursor:pointer;border-radius:6px}
+.unk li[data-note]:hover>span:last-child{text-decoration:underline;text-decoration-color:var(--faint)}
+.unk li.has>span:last-child::after,.reg tr.dec.has td:first-child::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--orders);margin-left:6px;vertical-align:middle}
+/* notes on decisions */
+.reg tr.dec{cursor:pointer}
+.reg tr.dec:hover td{background:#fafbfc}
+.reg tr.dec td:first-child .lucide{width:13px;height:13px;color:var(--faint);margin-left:6px;vertical-align:-2px}
+.reg tr.note td{padding:0 14px 14px;background:#fafbfc}
+.reg tr.note textarea{width:100%;min-height:96px;resize:vertical;font:inherit;font-size:14px;line-height:1.5;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:#fff;color:var(--ink)}
+.reg tr.note textarea:focus{outline:2px solid var(--orders);outline-offset:-1px;border-color:transparent}
+.reg tr.note .nm{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;color:var(--faint);margin-top:5px}
+.notebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:13px;color:var(--muted)}
+.notebar .lucide{width:15px;height:15px}
+.notebar b{color:var(--ink);font-weight:600}
+.notebar .sp{flex:1}
+.notebar button{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);border-radius:8px;padding:6px 11px;background:var(--card);color:var(--ink);cursor:pointer}
+.notebar button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.notebar button:disabled{opacity:.45;cursor:default}
 .lvl{font-size:10.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;border-radius:5px;padding:1px 6px;margin-top:2px;white-space:nowrap}
 .l-felix{background:var(--orders-s);color:var(--orders)} .l-me{background:var(--soft);color:var(--muted)}
 .reg-h{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;font-weight:600}
@@ -226,6 +244,9 @@ td.area i.d{width:8px;height:8px;border-radius:3px;display:inline-block}
   .reg td{display:block;padding:0;border:0;font-size:12.5px}
   .reg td:first-child{flex-basis:100%;font-size:14px}
   .reg td:empty{display:none}
+  .reg tr.note{display:block;padding:0 14px 14px;border-top:0}
+  .reg tr.note td{display:block;padding:0}
+  .notebar .sp{flex-basis:100%;order:3;height:0}
   .src a{word-break:break-word}
 }
 </style>
@@ -273,7 +294,10 @@ td.area i.d{width:8px;height:8px;border-radius:3px;display:inline-block}
 </section>
 
 <section id="register">
-  <div class="sh"><span class="n">05</span><h2>Decisions</h2></div>
+  <div class="sh"><span class="n">05</span><h2>Decisions</h2><p>Tap one to write your thoughts.</p></div>
+  <div class="notebar"><i data-lucide="notebook-pen"></i><span id="notestat">No notes yet</span><span class="sp"></span>
+    <button type="button" id="notecopy" disabled><i data-lucide="copy"></i>Copy</button>
+    <button type="button" id="notesave" class="primary" disabled><i data-lucide="github"></i>Save to GitHub</button></div>
   <h3 class="reg-h"><span class="lvl l-felix">Felix</span>For Felix <small>· major calls and how it feels to use</small></h3>
   <div class="card scroll"><table class="reg" id="reg-felix"><tbody></tbody></table></div>
   <h3 class="reg-h"><span class="lvl l-me">Me</span>My calls <small>· design, and facts to find out</small></h3>
@@ -498,10 +522,11 @@ function renderPlans(filter){
     ${p.answer?`<div class="answer"><i data-lucide="circle-check"></i><div>${p.answer}</div></div>`:""}
     <div class="cols">
       <div><h4><i data-lucide="list-checks"></i>Plan</h4><ul class="do">${p.plan.map(li).join("")}</ul></div>
-      <div><h4><i data-lucide="circle-help"></i>Decide</h4>${p.unk.length?`<ul class="unk">${p.unk.map(([l,q,w])=>`<li><span class="lvl ${LV[l][0]}">${LV[l][1]}</span><span>${q}${w?`<span class="who">${w}</span>`:""}</span></li>`).join("")}</ul>`:`<div style="color:var(--faint);font-size:13px">None</div>`}</div>
+      <div><h4><i data-lucide="circle-help"></i>Decide</h4>${p.unk.length?`<ul class="unk">${p.unk.map(([l,q,w])=>`<li data-note="${p.id}|${q}" title="Write a note"><span class="lvl ${LV[l][0]}">${LV[l][1]}</span><span>${q}${w?`<span class="who">${w}</span>`:""}</span></li>`).join("")}</ul>`:`<div style="color:var(--faint);font-size:13px">None</div>`}</div>
     </div>
     </article>`}).join("");
   lucide.createIcons();
+  if(window.markNotes)markNotes();
 }
 const counts=s=>PLANS.filter(p=>p.status===s).length;
 const fl=document.getElementById("filters");
@@ -510,8 +535,71 @@ fl.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
 
 /* ---------- register ---------- */
 const rows=PLANS.flatMap(p=>p.unk.map(([l,q,w])=>({l,q,w,p})));
-["felix","me"].forEach(o=>document.querySelector(`#reg-${o} tbody`).innerHTML=rows.filter(r=>r.l===o).map(r=>`<tr><td>${r.q}</td>
+["felix","me"].forEach(o=>document.querySelector(`#reg-${o} tbody`).innerHTML=rows.filter(r=>r.l===o).map(r=>`<tr class="dec" data-note="${r.p.id}|${r.q}"><td>${r.q}<i data-lucide="pencil"></i></td>
   <td class="area"><a href="#${r.p.id}" data-go="${r.p.id}"><i class="d" style="background:${COL[r.p.area]}"></i>${r.p.title}</a></td><td style="color:var(--muted);white-space:nowrap">${r.w||""}</td></tr>`).join(""));
+
+/* ---------- notes on decisions ----------
+   Typed notes are kept in this browser (localStorage). "Save to GitHub" opens GitHub's
+   new-file page with every note filled in as docs/notes/<date-time>.md; committing it
+   publishes them, and the page then loads the newest file on any device. */
+const REPO="AlbertLEngedal/happening-planning",LS="hp-notes";
+const local=JSON.parse(localStorage.getItem(LS)||"{}");   // key -> {t, ts}
+let saved={};                                               // key -> text, from the newest committed file
+const keyOf=r=>`${r.p.id}|${r.q}`;
+const noteText=k=>(local[k]?local[k].t:saved[k])||"";
+function markNotes(){
+  document.querySelectorAll("[data-note]").forEach(e=>e.classList.toggle("has",!!noteText(e.dataset.note).trim()));
+  const all=rows.filter(r=>noteText(keyOf(r)).trim()),unsaved=rows.filter(r=>(local[keyOf(r)]?.t||"")!==(saved[keyOf(r)]||"")&&local[keyOf(r)]);
+  document.getElementById("notestat").innerHTML=all.length?`<b>${all.length}</b> note${all.length>1?"s":""}${unsaved.length?` · ${unsaved.length} only on this device`:" · saved"}`:"No notes yet";
+  document.getElementById("notecopy").disabled=!all.length;
+  document.getElementById("notesave").disabled=!unsaved.length;
+}
+function toMd(){
+  const all=rows.filter(r=>noteText(keyOf(r)).trim());
+  return "# Decision notes\n"+["felix","me"].map(o=>{
+    const g=all.filter(r=>r.l===o);if(!g.length)return "";
+    return `\n## ${o==="felix"?"For Felix":"My calls"}\n\n`+g.map(r=>`### ${r.p.title} · ${r.q}\n<!-- key: ${keyOf(r)} -->\n\n${noteText(keyOf(r)).trim()}\n`).join("\n");
+  }).join("");
+}
+function fromMd(md){
+  const out={};
+  md.split(/^#{2,3} .*$/m).forEach(b=>{const m=b.match(/<!-- key: (.*?) -->\n([\s\S]*)/);if(m)out[m[1]]=m[2].trim()});
+  return out;
+}
+function openNote(tr){
+  const next=tr.nextElementSibling;
+  if(next&&next.classList.contains("note")){next.remove();return}
+  const k=tr.dataset.note,n=document.createElement("tr");n.className="note";
+  n.innerHTML=`<td colspan="3"><textarea placeholder="Your thoughts…"></textarea><div class="nm"><span>Saved on this device</span><span>Esc to close</span></div></td>`;
+  tr.after(n);const ta=n.querySelector("textarea");ta.value=noteText(k);ta.focus();
+  ta.addEventListener("input",()=>{local[k]={t:ta.value,ts:Date.now()};localStorage.setItem(LS,JSON.stringify(local));markNotes()});
+  ta.addEventListener("keydown",e=>{if(e.key==="Escape"){n.remove();tr.focus?.()}});
+}
+document.querySelectorAll(".reg").forEach(t=>t.addEventListener("click",e=>{
+  if(e.target.closest("a"))return;const tr=e.target.closest("tr.dec");if(tr)openNote(tr);
+}));
+document.getElementById("planlist").addEventListener("click",e=>{
+  const li=e.target.closest("li[data-note]");if(!li)return;
+  const tr=[...document.querySelectorAll("tr.dec")].find(t=>t.dataset.note===li.dataset.note);if(!tr)return;
+  tr.scrollIntoView({behavior:"smooth",block:"center"});
+  if(!(tr.nextElementSibling&&tr.nextElementSibling.classList.contains("note")))openNote(tr);
+});
+document.getElementById("notecopy").addEventListener("click",async e=>{
+  await navigator.clipboard.writeText(toMd());const b=e.currentTarget,h=b.innerHTML;b.textContent="Copied";setTimeout(()=>{b.innerHTML=h;lucide.createIcons()},1400);
+});
+document.getElementById("notesave").addEventListener("click",()=>{
+  const d=new Date(),z=n=>String(n).padStart(2,"0");
+  const name=`docs/notes/${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.md`;
+  window.open(`https://github.com/${REPO}/new/main?filename=${encodeURIComponent(name)}&value=${encodeURIComponent(toMd())}&message=${encodeURIComponent("Decision notes")}`,"_blank");
+});
+// load the newest committed notes file
+fetch(`https://api.github.com/repos/${REPO}/contents/docs/notes`).then(r=>r.ok?r.json():[]).then(list=>{
+  const f=list.filter(x=>/^\d{4}-\d\d-\d\d-\d{4}\.md$/.test(x.name)).sort((a,b)=>a.name<b.name?1:-1)[0];
+  return f?fetch(f.download_url).then(r=>r.text()).then(md=>{saved=fromMd(md);
+    // drop local copies that now match what is committed
+    Object.keys(local).forEach(k=>{if((local[k].t||"").trim()===(saved[k]||"").trim())delete local[k]});
+    localStorage.setItem(LS,JSON.stringify(local));}):null;
+}).catch(()=>{}).finally(markNotes);
 
 /* ---------- wiring ---------- */
 document.querySelectorAll("[data-logo]").forEach(s=>s.innerHTML=LOGO[s.dataset.logo]);
