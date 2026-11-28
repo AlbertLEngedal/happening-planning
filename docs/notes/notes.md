@@ -38,3 +38,8 @@ What «app» would meta review? Or internal tool? What do they review? System? G
 <!-- key: meta|Who owns Business Manager? -->
 
 Felix owns everything
+
+### Database & login · Same project as webshop? (0005: yes)
+<!-- key: platform|Same project as webshop? (0005: yes) -->
+
+Yes its own app
