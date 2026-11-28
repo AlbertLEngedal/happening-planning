@@ -19,7 +19,7 @@ Stage 1 (discovery and rough plan) from [stages.md](stages.md). Done so far:
 
 ## Who decides
 - **Felix:** major calls (scope, money, keeping Lovable) and how the product feels to use. Only these go to him.
-- **Albert (builder):** all design decisions. Questions to the accountant, agency or Felix that are just facts are Albert's to gather.
+- **Me (builder):** all design decisions. Questions to the accountant, agency or Felix that are just facts are mine to gather.
 - The system plan's Decisions section is split the same way ("For Felix" / "My calls"); tag each item `felix` or `me` in `PLANS`.
 
 ## Next steps
