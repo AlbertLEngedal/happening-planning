@@ -10,4 +10,4 @@ Own database but well have to discuss wether that should be supabase
 ### Gear & availability · Count or serials?
 <!-- key: gear|Count or serials? -->
 
-Simple but scalable and intuitive serial system for things like lights, speakers and expensive stuff. Maybe for chairs and such too, but that may be more hassle than needed.
+Simple but scalable and intuitive serial system for things like lights speakers and expensive stuff. Maybe for chais and sutch, but may be more of a hasle than needed
