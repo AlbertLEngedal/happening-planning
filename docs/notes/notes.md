@@ -1,5 +1,12 @@
 # Decision notes
 
+## For Felix
+
+### Deliveries & crew · Should drivers use a phone app?
+<!-- key: deliveries|Should drivers use a phone app? -->
+
+No drivers exist, not so proper system
+
 ## My calls
 
 ### Webshop · Lovable Cloud or own Supabase?
