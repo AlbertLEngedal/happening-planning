@@ -631,7 +631,7 @@ function markNotes(){
   const all=rows.filter(r=>noteText(keyOf(r)).trim()),drafts=rows.filter(r=>isDraft(keyOf(r)));
   document.getElementById("notestat").innerHTML=all.length?`<b>${all.length}</b> note${all.length>1?"s":""}${drafts.length?` · ${drafts.length} not saved`:""}`:"No notes yet";
   document.getElementById("notecopy").disabled=!all.length;
-  document.getElementById("ghconn").textContent=localStorage.getItem(TK)?"Disconnect GitHub":"Connect GitHub";
+  document.getElementById("ghconn").textContent=localStorage.getItem(TK)?"Change GitHub token":"Connect GitHub";
 }
 function toMd(text=noteText){
   const all=rows.filter(r=>text(keyOf(r)).trim());
@@ -662,8 +662,7 @@ async function saveNote(k,t){
   await loadSaved();                       // newest file, so other notes are kept
   const next={...saved,[k]:t.trim()};
   const r=await gh(`/contents/${FILE}`,{method:"PUT",body:JSON.stringify({message:"Note: "+k.split("|")[1],content:b64e(toMd(x=>next[x]||"")),branch:"main",...(sha?{sha}:{})})});
-  if(r.status===401)throw new Error("Token not accepted. Connect again.");
-  if(r.status===403||r.status===404)throw new Error("Token can't write to this repo.");
+  if(r.status===401||r.status===403||r.status===404){const e=new Error(r.status===401?"That token wasn't accepted. Paste a new one.":"That token can't write to the repo. Check Contents is Read and write, then paste it again.");e.auth=true;throw e}
   if(!r.ok)throw new Error("GitHub said "+r.status);
   sha=(await r.json()).content.sha;saved=next;delete local[k];persist();markNotes();
 }
@@ -671,7 +670,7 @@ async function saveNote(k,t){
 /* bottom sheet: connect GitHub once per device */
 const sheet=document.getElementById("ghsheet");
 let afterConnect=null;
-function openSheet(then){afterConnect=then||null;sheet.hidden=false;document.body.classList.add("locked");setTimeout(()=>sheet.querySelector("input").focus(),250)}
+function openSheet(then,msg){afterConnect=then||null;sheet.hidden=false;sheet.querySelector(".err").textContent=msg||"";document.body.classList.add("locked");setTimeout(()=>sheet.querySelector("input").focus(),250)}
 function closeSheet(){sheet.hidden=true;document.body.classList.remove("locked");sheet.querySelector(".err").textContent="";afterConnect=null}
 sheet.addEventListener("click",e=>{if(e.target===sheet||e.target.closest("[data-close]"))closeSheet()});
 sheet.querySelector("form").addEventListener("submit",async e=>{
@@ -685,7 +684,7 @@ sheet.querySelector("form").addEventListener("submit",async e=>{
   }catch(x){err.textContent=x.message}finally{btn.disabled=false}
 });
 document.getElementById("ghconn").addEventListener("click",()=>{
-  if(localStorage.getItem(TK)){if(confirm("Disconnect GitHub on this device?")){localStorage.removeItem(TK);markNotes()}}else openSheet();
+  if(localStorage.getItem(TK)){localStorage.removeItem(TK);markNotes();toast("Token removed")}openSheet();
 });
 function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,2200)}
 
@@ -709,7 +708,7 @@ function openNote(tr){
   });
   const doSave=async()=>{
     sb.disabled=true;state("Saving…");
-    try{await saveNote(k,ta.value);state();toast("Saved")}catch(x){state(x.message);sb.disabled=false;if(/Connect again/.test(x.message)){localStorage.removeItem(TK);markNotes()}}
+    try{await saveNote(k,ta.value);state();toast("Saved")}catch(x){sb.disabled=false;if(x.auth){localStorage.removeItem(TK);markNotes();state("Not saved · connect a working token");openSheet(doSave,x.message)}else state(x.message)}
   };
   sb.addEventListener("click",()=>{if(!localStorage.getItem(TK)){ta.blur();openSheet(doSave)}else doSave()});
   if(matchMedia("(hover:hover)").matches)ta.focus();   // on phones, wait for a tap so the keyboard doesn't jump up
