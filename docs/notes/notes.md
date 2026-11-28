@@ -16,3 +16,8 @@ Simple but scalable and intuitive serial system for things like lights speakers 
 <!-- key: tripletex|Import existing customers? -->
 
 Why not import
+
+### Google Ads · Who has Ads admin? Agency?
+<!-- key: google|Who has Ads admin? Agency? -->
+
+Felix has
