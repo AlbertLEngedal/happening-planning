@@ -7,6 +7,11 @@
 
 Own database but well have to discuss wether that should be supabase
 
+### Email & phone · Share of email vs webshop orders
+<!-- key: intake|Share of email vs webshop orders -->
+
+I think many are through email, felix answers fast and is personal
+
 ### Gear & availability · Count or serials?
 <!-- key: gear|Count or serials? -->
 
