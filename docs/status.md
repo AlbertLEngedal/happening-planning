@@ -15,6 +15,7 @@ Stage 1 (discovery and rough plan) from [stages.md](stages.md). Done so far:
   - Notes on decisions: tap a decision, write, **Save** commits `docs/notes/notes.md` via the GitHub API (token pasted once per device). Read notes there at the start of a session.
 - UI mockup (Overview) is still at `mockups/overview.html`, linked from the plan page.
 - 2026-11-28 findings: the webshop is Felix's own Lovable app on Supabase (probably Lovable Cloud) with orders, customers, products, packages, admin, Stripe and Vipps already built. See [context.md](context.md). Orders are mostly typed into Tripletex by hand; products exist in both, with no master.
+- [0006](decisions/0006-project-view.md) (proposed): Ops is organised around projects, one page per job from contact to paid. Next mockup.
 - Decisions: [0004](decisions/0004-product-master.md) webshop DB owns products (proposed), [0005](decisions/0005-separate-ops-app-shared-db.md) Ops is a separate app on the same database (agreed).
 - Porting the website may become in scope. Not decided.
 - Not yet shown to Felix.
