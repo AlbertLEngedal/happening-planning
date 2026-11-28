@@ -232,7 +232,7 @@ td.area i.d{width:8px;height:8px;border-radius:3px;display:inline-block}
 <body>
 <header class="top"><div class="topin">
   <a class="brand" href="#"><svg class="logo" viewBox="0 0 24 24" data-logo="happening"></svg><b>Happening Ops<span class="sub"> · system plan</span></b></a>
-  <nav class="tabs"><a href="#map">Big picture</a><a href="#order">One order</a><a href="#data">Data</a><a href="#plans">Plan per part</a><a href="#register">Open questions</a></nav>
+  <nav class="tabs"><a href="#map">Big picture</a><a href="#order">One order</a><a href="#data">Data</a><a href="#plans">Plan per part</a><a href="#register">Decisions</a></nav>
   <span class="grow"></span>
   <a class="ghost" href="../mockups/overview.html"><i data-lucide="layout-dashboard"></i>UI mockup</a>
 </div></header>
@@ -240,7 +240,7 @@ td.area i.d{width:8px;height:8px;border-radius:3px;display:inline-block}
 <main>
 <div class="hero">
   <h1>Happening Ops: system plan</h1>
-  <p>Data, integrations, open questions. Click a box for its plan.</p>
+  <p>Data, integrations, decisions. Tap a box for its plan.</p>
   <div class="keys">
     <div class="k"><b>Area</b><span class="sw"><i style="background:var(--orders)"></i>Orders</span><span class="sw"><i style="background:var(--gear)"></i>Gear</span><span class="sw"><i style="background:var(--delivery)"></i>Deliveries</span><span class="sw"><i style="background:var(--money)"></i>Money</span><span class="sw"><i style="background:var(--mkt)"></i>Marketing</span></div>
     <div class="k"><b>Status</b><span class="sw"><i class="s-ok" style="border-radius:50%"></i>Clear</span><span class="sw"><i class="s-warn" style="border-radius:50%"></i>Open</span><span class="sw"><i class="s-block" style="border-radius:50%"></i>Blocker</span><span class="sw"><i class="s-later" style="border-radius:50%"></i>Later</span></div>
@@ -272,8 +272,8 @@ td.area i.d{width:8px;height:8px;border-radius:3px;display:inline-block}
 </section>
 
 <section id="register">
-  <div class="sh"><span class="n">05</span><h2>Open questions</h2><p>Blockers first.</p></div>
-  <div class="card scroll"><table id="reg"><thead><tr><th></th><th>Question</th><th>Part</th><th>Ask</th></tr></thead><tbody></tbody></table></div>
+  <div class="sh"><span class="n">05</span><h2>Decisions to make</h2><p>Blockers first.</p></div>
+  <div class="card scroll"><table id="reg"><thead><tr><th></th><th>Decision</th><th>Part</th><th>Ask</th></tr></thead><tbody></tbody></table></div>
 </section>
 
 <section>
@@ -305,56 +305,52 @@ const icon=(o)=>o.logo?`<svg class="logo" viewBox="0 0 24 24">${LOGO[o.logo]}</s
 /* ---------- plans: the single source for the cards and the register ---------- */
 const PLANS=[
  {id:"webshop",area:"orders",logo:"supabase",title:"Webshop",status:"warn",
-  what:"Lovable app · Supabase · built by Felix",
-  answer:"Already has: orders, customers, products, packages, admin, Stripe, Vipps, order emails.",
-  plan:[{opts:[["A. Ops in the same database","add ops tables + screens, no sync",true],["B. Separate Ops","copies orders over, two systems"]]},
-   "Don't rebuild what his admin already does"],
-  unk:[["design","Port the website too? (scope)","Felix"],["design","Lovable Cloud? (probably) Direct DB access?","Check in Lovable"],["design","Keep editing in Lovable, or move to GitHub + Claude Code?","Felix"],
-   ["detail","Share of orders by email?","Felix"]],
+  what:"Lovable · Supabase · Felix",
+  answer:"Has orders, customers, products, packages, admin, Stripe, Vipps.",
+  plan:[{opts:[["A. Same database","no sync",true],["B. Separate Ops","copies orders"]]},"Don't rebuild his admin"],
+  unk:[["design","Port the website too?","Felix"],["design","Lovable Cloud or own Supabase?","Check in Lovable"],["design","Stay in Lovable or move to GitHub?","Felix"]],
   effort:"S"},
 
  {id:"intake",area:"orders",icon:"mail",title:"Email & phone",status:"warn",what:"Orders outside the webshop",
-  plan:["v1: PM types it in","Later: Claude drafts from inbox"],
-  unk:[["design","Share vs webshop orders?","Felix"],["detail","Gmail or Microsoft 365?","Felix"]],effort:"S"},
+  plan:["v1: PM types it in","Later: Claude drafts"],
+  unk:[["design","Share vs webshop orders?","Felix"]],effort:"S"},
 
  {id:"orders",area:"orders",icon:"clipboard-list",title:"Orders & quotes",status:"warn",what:"One record, all sources",
-  plan:["request → quote → confirmed → out → returned → invoiced → paid","Quote = link to accept","B2B tier on customer","Source + click ID on order"],
-  unk:[["design","How is the B2B bonus paid out?","Felix, accountant"],["detail","Deposit? Signature?","Felix"],["detail","Changes after confirm?","Felix"]],effort:"M"},
+  plan:["request → quote → out → back → invoiced → paid","Quote = accept link","B2B tier on customer","Source + click ID"],
+  unk:[["design","B2B bonus payout?","Felix, accountant"]],effort:"M"},
 
  {id:"gear",area:"gear",icon:"package",title:"Gear & availability",status:"warn",what:"No double-booking",
-  plan:["Products with stock count","Units with serial only where needed","Packages = bundles","Reservation = dates + buffer","Postgres blocks overlaps","Drinks/snacks: sold, not rented"],
-  unk:[["design","Count or serial numbers?","Felix"],["design","Buffer per item?","Felix"],["detail","Rent from partners?","Felix"],["detail","Existing stock list?","Felix"]],effort:"M"},
+  plan:["Stock count, serials only if needed","Packages = bundles","Dates + buffer, DB blocks overlaps","Drinks/snacks: sold"],
+  unk:[["design","Count or serials?","Felix"],["design","Buffer per item?","Felix"]],effort:"M"},
 
  {id:"deliveries",area:"delivery",icon:"truck",title:"Deliveries & crew",status:"warn",what:"Deliver, rig, pick up",
-  plan:["Jobs auto-created from order","Day board per vehicle","Driver phone view + checklist","Kartverket addresses","Google Maps links, no route optimiser yet","Return check: missing / damaged"],
-  unk:[["design","Vehicles, stops per day?","Felix"],["design","Drivers need an app?","Felix"],["detail","Plan crew hours too?","Felix"]],effort:"M"},
+  plan:["Jobs from orders","Day board per van","Driver checklist on phone","Kartverket + Maps links","Return check"],
+  unk:[["design","Vans, stops per day?","Felix"],["design","Driver app needed?","Felix"]],effort:"M"},
 
  {id:"tripletex",area:"money",logo:"tripletex",title:"Tripletex",status:"ok",what:"Accounting stays there",
-  answer:"API: yes. Own use, no approval. Free test company.",
-  plan:["Today: orders typed in by hand (mostly)","Product master: webshop DB (proposed). Tripletex gets a copy",
-   "One-time: match existing Tripletex products","Push customer + order + invoice","Tripletex sends it (email / EHF)","Pull paid status","Build on test company first"],
-  unk:[["design","OK with webshop as product master?","Felix"],["design","Accounts / VAT per category?","Accountant"],["design","API in their plan? (maybe Komplett)","Felix"],["design","Import existing customers?","Accountant"],
-   ["detail","Invoice before or after event?","Felix"],["detail","Card payments booked how?","Accountant"],["detail","Damage: same or separate invoice?","Felix"]],effort:"M"},
+  answer:"API: yes, no approval. Free test company.",
+  plan:["Webshop DB = product master (proposed)","Match Tripletex products once","Push customer, order, invoice","Pull paid status"],
+  unk:[["design","Webshop as product master?","Felix"],["design","Accounts / VAT per category?","Accountant"],["design","API in their plan?","Felix"],["design","Import existing customers?","Accountant"]],effort:"M"},
 
- {id:"payments",area:"money",icon:"credit-card",title:"Card & Vipps",status:"ok",what:"Stripe + Vipps, live in webshop",
-  plan:["Keep as is","Ops reads paid status from the order"],
-  unk:[["design","How do payments reach Tripletex today?","Accountant"]],effort:"S"},
+ {id:"payments",area:"money",icon:"credit-card",title:"Card & Vipps",status:"ok",what:"Live in webshop",
+  plan:["Keep as is","Ops reads paid status"],
+  unk:[["design","Payments → Tripletex today?","Accountant"]],effort:"S"},
 
- {id:"google",area:"mkt",logo:"google",title:"Google Ads",status:"warn",what:"Read numbers only",
-  answer:"API: easy. Cloud project, Explorer access, auto-approved.",
-  plan:["Nightly spend / clicks / conversions","Match orders by click ID","GA4 already on site"],
-  unk:[["design","Who has admin? Agency?","Felix"],["design","Click ID reaches the order?","Proffnettside"],["detail","Conversion tracking on?","Felix"]],effort:"S"},
+ {id:"google",area:"mkt",logo:"google",title:"Google Ads",status:"warn",what:"Read only",
+  answer:"API: easy, auto-approved.",
+  plan:["Nightly spend, clicks, conversions","Match orders by click ID"],
+  unk:[["design","Who has admin? Agency?","Felix"],["design","Click ID reaches order?","Proffnettside"]],effort:"S"},
 
- {id:"meta",area:"mkt",logo:"meta",title:"Meta Ads",status:"warn",what:"Read numbers only",
-  plan:["Nightly spend / results","App + ads_read + system user token"],
-  unk:[["design","App Review needed?","Us (test)"],["design","Who owns Business Manager? Pixel?","Felix"]],effort:"S"},
+ {id:"meta",area:"mkt",logo:"meta",title:"Meta Ads",status:"warn",what:"Read only",
+  plan:["Nightly spend, results","System user token"],
+  unk:[["design","App Review needed?","Us (test)"],["design","Who owns Business Manager?","Felix"]],effort:"S"},
 
- {id:"platform",area:"ink",icon:"database",title:"Database & login",status:"ok",what:"Own Supabase project, EU",
-  plan:["Postgres, auth, storage, cron","Roles: admin · PM · driver","Web app on Vercel / Cloudflare"],
-  unk:[["design","Same project as webshop? (plan A)","Felix"],["detail","~25 USD/mo OK?","Felix"]],effort:"S"},
+ {id:"platform",area:"ink",icon:"database",title:"Database & login",status:"ok",what:"Supabase, EU",
+  plan:["Postgres, auth, storage, cron","Roles: admin · PM · driver","Vercel / Cloudflare"],
+  unk:[["design","Same project as webshop?","Felix"]],effort:"S"},
 
  {id:"claude",area:"ink",icon:"sparkles",title:"Claude",status:"later",what:"After the system works",
-  plan:["Orders from email","Morning summary","Ad numbers in plain words"],unk:[],effort:"Later"},
+  plan:["Orders from email","Morning summary","Ads in plain words"],unk:[],effort:"Later"},
 ];
 
 /* ---------- big picture ---------- */
@@ -470,12 +466,12 @@ function drawStack(el,D,groups){
 /* ---------- order flow ---------- */
 const FLOW=[
  {area:"orders",icon:"inbox",t:"Request",p:"Webshop, phone, email",where:["supabase","Webshop → Ops"],q:["webshop","Same database?"]},
- {area:"orders",icon:"file-text",t:"Quote",p:"Customer accepts link",where:[null,"Ops"],q:["orders","Deposit?"]},
+ {area:"orders",icon:"file-text",t:"Quote",p:"Customer accepts link",where:[null,"Ops"],q:["orders","B2B bonus?"]},
  {area:"gear",icon:"calendar-check",t:"Reserve",p:"Dates + buffer",where:[null,"Ops"],q:["gear","Count or serial?"]},
- {area:"delivery",icon:"route",t:"Plan job",p:"Deliver, pickup, Klikk & hent",where:[null,"Ops"],q:["deliveries","Driver app?"]},
- {area:"delivery",icon:"truck",t:"Out & back",p:"Checklist, return check",where:[null,"Ops (phone)"],q:["deliveries","Crew hours?"]},
+ {area:"delivery",icon:"route",t:"Plan job",p:"Deliver, pickup, Klikk & hent",where:[null,"Ops"],q:["deliveries","Vans?"]},
+ {area:"delivery",icon:"truck",t:"Out & back",p:"Checklist, return check",where:[null,"Ops (phone)"],q:["deliveries","Driver app?"]},
  {area:"money",icon:"receipt",t:"Invoice",p:"Sent by Tripletex",where:["tripletex","Ops → Tripletex"],q:["tripletex","API in plan?"]},
- {area:"money",icon:"badge-check",t:"Paid",p:"Status pulled back",where:["tripletex","Tripletex → Ops"],q:["payments","Payments → Tripletex?"]},
+ {area:"money",icon:"badge-check",t:"Paid",p:"Status pulled back",where:["tripletex","Tripletex → Ops"],q:["payments","Card → Tripletex?"]},
  {area:"mkt",icon:"chart-column",t:"Report",p:"Revenue vs ad spend",where:["google","Ads → Ops"],q:["google","Click ID?"]},
 ];
 document.getElementById("flow").innerHTML=FLOW.map((s,i)=>`<div class="step"><div class="bar" style="background:${COL[s.area]}"></div>
@@ -498,7 +494,7 @@ function renderPlans(filter){
     ${p.answer?`<div class="answer"><i data-lucide="circle-check"></i><div>${p.answer}</div></div>`:""}
     <div class="cols">
       <div><h4><i data-lucide="list-checks"></i>Plan</h4><ul class="do">${p.plan.map(li).join("")}</ul></div>
-      <div><h4><i data-lucide="circle-help"></i>Unknown</h4>${p.unk.length?`<ul class="unk">${p.unk.map(([l,q,w])=>`<li><span class="lvl ${LV[l][0]}">${LV[l][1]}</span><span>${q}<span class="who">${w}</span></span></li>`).join("")}</ul>`:`<div style="color:var(--faint);font-size:13px">None</div>`}</div>
+      <div><h4><i data-lucide="circle-help"></i>Decide</h4>${p.unk.length?`<ul class="unk">${p.unk.map(([l,q,w])=>`<li><span class="lvl ${LV[l][0]}">${LV[l][1]}</span><span>${q}<span class="who">${w}</span></span></li>`).join("")}</ul>`:`<div style="color:var(--faint);font-size:13px">None</div>`}</div>
     </div>
     </article>`}).join("");
   lucide.createIcons();
