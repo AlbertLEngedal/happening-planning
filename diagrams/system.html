@@ -143,7 +143,10 @@ section>.sh p{margin:0;color:var(--muted);flex-basis:100%;max-width:800px}
 .reg tr.note td{padding:0 14px 14px;background:#fafbfc}
 .reg tr.note textarea{width:100%;min-height:96px;resize:vertical;font:inherit;font-size:14px;line-height:1.5;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:#fff;color:var(--ink)}
 .reg tr.note textarea:focus{outline:2px solid var(--orders);outline-offset:-1px;border-color:transparent}
-.reg tr.note .nm{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;color:var(--faint);margin-top:5px}
+.reg tr.note .nm{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:var(--muted);margin-top:8px}
+.nsave{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;font-weight:500;border:1px solid var(--ink);border-radius:8px;padding:6px 12px;background:var(--ink);color:#fff;cursor:pointer}
+.nsave .lucide{width:14px;height:14px}
+.nsave:disabled{opacity:.35;cursor:default}
 .notebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:13px;color:var(--muted)}
 .notebar .lucide{width:15px;height:15px}
 .notebar b{color:var(--ink);font-weight:600}
@@ -296,8 +299,7 @@ td.area i.d{width:8px;height:8px;border-radius:3px;display:inline-block}
 <section id="register">
   <div class="sh"><span class="n">05</span><h2>Decisions</h2><p>Tap one to write your thoughts.</p></div>
   <div class="notebar"><i data-lucide="notebook-pen"></i><span id="notestat">No notes yet</span><span class="sp"></span>
-    <button type="button" id="notecopy" disabled><i data-lucide="copy"></i>Copy</button>
-    <button type="button" id="notesave" class="primary" disabled><i data-lucide="github"></i>Save to GitHub</button></div>
+    <button type="button" id="notecopy" disabled><i data-lucide="copy"></i>Copy</button></div>
   <h3 class="reg-h"><span class="lvl l-felix">Felix</span>For Felix <small>· major calls and how it feels to use</small></h3>
   <div class="card scroll"><table class="reg" id="reg-felix"><tbody></tbody></table></div>
   <h3 class="reg-h"><span class="lvl l-me">Me</span>My calls <small>· design, and facts to find out</small></h3>
@@ -552,13 +554,12 @@ function markNotes(){
   const all=rows.filter(r=>noteText(keyOf(r)).trim()),unsaved=rows.filter(r=>(local[keyOf(r)]?.t||"")!==(saved[keyOf(r)]||"")&&local[keyOf(r)]);
   document.getElementById("notestat").innerHTML=all.length?`<b>${all.length}</b> note${all.length>1?"s":""}${unsaved.length?` · ${unsaved.length} only on this device`:" · saved"}`:"No notes yet";
   document.getElementById("notecopy").disabled=!all.length;
-  document.getElementById("notesave").disabled=!unsaved.length;
 }
-function toMd(){
-  const all=rows.filter(r=>noteText(keyOf(r)).trim());
+function toMd(text=noteText){
+  const all=rows.filter(r=>text(keyOf(r)).trim());
   return "# Decision notes\n"+["felix","me"].map(o=>{
     const g=all.filter(r=>r.l===o);if(!g.length)return "";
-    return `\n## ${o==="felix"?"For Felix":"My calls"}\n\n`+g.map(r=>`### ${r.p.title} · ${r.q}\n<!-- key: ${keyOf(r)} -->\n\n${noteText(keyOf(r)).trim()}\n`).join("\n");
+    return `\n## ${o==="felix"?"For Felix":"My calls"}\n\n`+g.map(r=>`### ${r.p.title} · ${r.q}\n<!-- key: ${keyOf(r)} -->\n\n${text(keyOf(r)).trim()}\n`).join("\n");
   }).join("");
 }
 function fromMd(md){
@@ -570,9 +571,14 @@ function openNote(tr){
   const next=tr.nextElementSibling;
   if(next&&next.classList.contains("note")){next.remove();return}
   const k=tr.dataset.note,n=document.createElement("tr");n.className="note";
-  n.innerHTML=`<td colspan="3"><textarea placeholder="Your thoughts…"></textarea><div class="nm"><span>Saved on this device</span><span>Esc to close</span></div></td>`;
+  n.innerHTML=`<td colspan="3"><textarea placeholder="Your thoughts…"></textarea><div class="nm"><span class="ns"></span><button type="button" class="nsave"><i data-lucide="github"></i>Save</button></div></td>`;
   tr.after(n);const ta=n.querySelector("textarea");ta.value=noteText(k);ta.focus();
-  ta.addEventListener("input",()=>{local[k]={t:ta.value,ts:Date.now()};localStorage.setItem(LS,JSON.stringify(local));markNotes()});
+  const ns=n.querySelector(".ns"),sb=n.querySelector(".nsave");lucide.createIcons();
+  const state=()=>{const draft=ta.value.trim()!==(saved[k]||"").trim();
+    ns.textContent=draft?(sent[k]===ta.value?"Press Commit on GitHub, then reload":"Draft · on this device only"):(saved[k]?"Saved":"");sb.disabled=!draft};
+  state();
+  ta.addEventListener("input",()=>{local[k]={t:ta.value,ts:Date.now()};localStorage.setItem(LS,JSON.stringify(local));markNotes();state()});
+  sb.addEventListener("click",()=>{saveNote(k,ta.value);sent[k]=ta.value;state()});
   ta.addEventListener("keydown",e=>{if(e.key==="Escape"){n.remove();tr.focus?.()}});
 }
 document.querySelectorAll(".reg").forEach(t=>t.addEventListener("click",e=>{
@@ -587,14 +593,16 @@ document.getElementById("planlist").addEventListener("click",e=>{
 document.getElementById("notecopy").addEventListener("click",async e=>{
   await navigator.clipboard.writeText(toMd());const b=e.currentTarget,h=b.innerHTML;b.textContent="Copied";setTimeout(()=>{b.innerHTML=h;lucide.createIcons()},1400);
 });
-document.getElementById("notesave").addEventListener("click",()=>{
+const sent={};
+function saveNote(k,t){
   const d=new Date(),z=n=>String(n).padStart(2,"0");
-  const name=`docs/notes/${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.md`;
-  window.open(`https://github.com/${REPO}/new/main?filename=${encodeURIComponent(name)}&value=${encodeURIComponent(toMd())}&message=${encodeURIComponent("Decision notes")}`,"_blank");
-});
+  const name=`docs/notes/${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.md`;
+  const md=toMd(x=>x===k?t:(saved[x]||""));
+  window.open(`https://github.com/${REPO}/new/main?filename=${encodeURIComponent(name)}&value=${encodeURIComponent(md)}&message=${encodeURIComponent("Note: "+k.split("|")[1])}`,"_blank");
+}
 // load the newest committed notes file
 fetch(`https://api.github.com/repos/${REPO}/contents/docs/notes`).then(r=>r.ok?r.json():[]).then(list=>{
-  const f=list.filter(x=>/^\d{4}-\d\d-\d\d-\d{4}\.md$/.test(x.name)).sort((a,b)=>a.name<b.name?1:-1)[0];
+  const f=list.filter(x=>/^\d{4}-\d\d-\d\d-\d{4,6}\.md$/.test(x.name)).sort((a,b)=>a.name<b.name?1:-1)[0];
   return f?fetch(f.download_url).then(r=>r.text()).then(md=>{saved=fromMd(md);
     // drop local copies that now match what is committed
     Object.keys(local).forEach(k=>{if((local[k].t||"").trim()===(saved[k]||"").trim())delete local[k]});
