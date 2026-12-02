@@ -33,6 +33,7 @@ Stage 1 (discovery and rough plan) from [stages.md](stages.md). Done so far:
 - Serialised: scan each. Bulk: count, or scan a labelled stack/crate. Consumables: count out, not expected back.
 - Scanning must be near-instant: continuous camera mode, QR/Data Matrix labels. Open source first (BarcodeDetector + zxing-wasm); compare with a Scandit trial and only pay if clearly faster and cheap.
 - 2026-12-02: replied to Scandit sales. Told them: own web app (PWA, iPhone + Android), mostly single scanning in continuous mode, multi-scan maybe for crates, about 3 devices to start (not fixed). Asked what they see as Scandit's advantages over open source. Did not ask for a trial or a quote; waiting for their reply.
+- 2026-12-02: Scandit offer: Web SDK, minimum tier = up to 10 devices for 900 EUR/year (unlimited scans, MatrixScan Batch, support, updates). Their pitch vs open source: support, speed/accuracy, multi-scan. Not answered yet. Next: build the open-source test page, get a self-serve 30-day Scandit trial key (scandit.com/trial), test both on real labels, then decide.
 
 ## Who decides
 - **Felix:** major calls (scope, money, keeping Lovable) and how the product feels to use. Only these go to him.
