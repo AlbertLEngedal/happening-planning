@@ -16,6 +16,7 @@ Stage 1 (discovery and rough plan) from [stages.md](stages.md). Done so far:
 - UI mockup (Overview) is still at `mockups/overview.html`, linked from the plan page.
 - 2026-11-28 findings: the webshop is Felix's own Lovable app on Supabase (probably Lovable Cloud) with orders, customers, products, packages, admin, Stripe and Vipps already built. See [context.md](context.md). Orders are mostly typed into Tripletex by hand; products exist in both, with no master.
 - [0006](decisions/0006-project-view.md) (proposed): Ops is organised around projects, one page per job from contact to paid. Next mockup.
+- [0007](decisions/0007-open-source-scanning.md) (agreed): open-source scanning, Scandit only as fallback.
 - Decisions: [0004](decisions/0004-product-master.md) webshop DB owns products (proposed), [0005](decisions/0005-separate-ops-app-shared-db.md) Ops is a separate app on the same database (agreed).
 - Porting the website may become in scope. Not decided.
 - Not yet shown to Felix.
@@ -33,7 +34,7 @@ Stage 1 (discovery and rough plan) from [stages.md](stages.md). Done so far:
 - Serialised: scan each. Bulk: count, or scan a labelled stack/crate. Consumables: count out, not expected back.
 - Scanning must be near-instant: continuous camera mode, QR/Data Matrix labels. Open source first (BarcodeDetector + zxing-wasm); compare with a Scandit trial and only pay if clearly faster and cheap.
 - 2026-12-02: replied to Scandit sales. Told them: own web app (PWA, iPhone + Android), mostly single scanning in continuous mode, multi-scan maybe for crates, about 3 devices to start (not fixed). Asked what they see as Scandit's advantages over open source. Did not ask for a trial or a quote; waiting for their reply.
-- 2026-12-02: Scandit offer: Web SDK, minimum tier = up to 10 devices for 900 EUR/year (unlimited scans, MatrixScan Batch, support, updates). Their pitch vs open source: support, speed/accuracy, multi-scan. Not answered yet. Next: build the open-source test page, get a self-serve 30-day Scandit trial key (scandit.com/trial), test both on real labels, then decide.
+- 2026-12-02: Scandit offer: Web SDK, minimum tier = up to 10 devices for 900 EUR/year (unlimited scans, MatrixScan Batch, support, updates). Their pitch vs open source: support, speed/accuracy, multi-scan. Replied: we go open source and may come back if it falls short. See [0007](decisions/0007-open-source-scanning.md).
 
 ## Who decides
 - **Felix:** major calls (scope, money, keeping Lovable) and how the product feels to use. Only these go to him.
